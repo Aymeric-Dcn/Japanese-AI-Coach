@@ -68,7 +68,7 @@ FORM_NAMES = {"te": "la forme en て", "past": "le passé en た", "negative": "
               "mae-ato": "la forme devant 前に / 後で", "temo": "la forme en ても",
               "must-may": "l'obligation et la permission", "te-kara": "la forme en てから",
               "tari": "la forme en たり", "adjective": "le passé et le négatif des adjectifs",
-              "adverb": "l'adverbe en く / に"}
+              "adverb": "l'adverbe en く / に", "mimetic": "les onomatopées"}
 
 
 # ---------------------------------------------------------------------------
@@ -676,7 +676,7 @@ def save_to_reserve(db, title: str, kind: str, targets: list, exercises: list) -
     added = 0
     for ex in exercises:
         key = ex.pop("key", None)
-        ex["allowed_answers"] = targets
+        ex["allowed_answers"] = ex.get("allowed_answers") or targets   # vocab: the words offered for this one
         added += store.add_exercise(db, title, kind, ex, key)
     return added
 
@@ -698,7 +698,7 @@ def generate_topic(topic: dict, count: int, db, **options) -> int:
                         skip_keys=store.existing_keys(db), **options)
         kept, uses = [], {}
         for ex in pool:   # variety: not ten times 寝る前に
-            word = ex.get("cue") or ex["full_sentence"]
+            word = ex.get("cue") or (ex["answers"][0] if topic.get("vocab") else ex["full_sentence"])
             if uses.get(word, 0) < 2 and len(kept) < count:
                 uses[word] = uses.get(word, 0) + 1
                 kept.append(ex)

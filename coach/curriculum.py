@@ -50,6 +50,7 @@ TOPICS = [
     {"id": "mae-ato", "level": "N4", "title": "Avant / après : 前に・後で", "form": "mae-ato", "rules": True, "note": "〜前に (avant de) : toujours la forme du dictionnaire, même au passé : 寝る前に歯を磨いた. 〜た後で (après avoir) : toujours le passé en た, même pour le futur : 食べた後で行きます.", "title_en": "Before / after: 前に・後で", "note_en": "〜前に (before): always the dictionary form, even in the past: 寝る前に歯を磨いた. 〜た後で (after): always the た past, even for the future: 食べた後で行きます."},
     {"id": "temo", "level": "N4", "title": "Même si : ても", "form": "temo", "rules": True, "note": "Forme en て + も = « même si, même en » : 雨が降っても行きます (j'irai même s'il pleut). Avec いい (〜てもいい), c'est une permission, un autre point.", "title_en": "Even if: ても", "note_en": "て-form + も = « even if »: 雨が降っても行きます (I'll go even if it rains). With いい (〜てもいい) it is a permission, another point."},
     {"id": "causative", "level": "N4", "title": "Causatif en せる / させる", "form": "causative", "note": "Causatif « faire / laisser faire » : godan en -a + せる (行かせる), ichidan + させる (食べさせる), させる, 来させる. La personne qu'on fait agir prend に ou を.", "title_en": "Causative: せる / させる", "note_en": "Causative « make / let someone do »: godan -a + せる (行かせる), ichidan + させる (食べさせる), させる, 来させる. The person made to act takes に or を."},
+    {"id": "mimetic", "level": "N4", "title": "Onomatopées : はっきり, ゆっくり…", "form": "mimetic", "rules": True, "vocab": True, "note": "Les 擬態語 décrivent une manière, un état ou un sentiment. Manière : はっきり (clairement), ゆっくり (lentement), しっかり (comme il faut), じっと (sans bouger), ぐっすり (dormir profondément). Degré et temps : すっかり (complètement), ずっと (tout le temps), だんだん (petit à petit), そろそろ (il est bientôt temps), きっと (sûrement). Sentiments, souvent avec する : びっくり (surpris), がっかり (déçu), ほっと (soulagé), わくわく (impatient), どきどき (le cœur qui bat), いらいら (agacé).", "title_en": "Mimetic words: はっきり, ゆっくり…", "note_en": "擬態語 describe a manner, a state or a feeling. Manner: はっきり (clearly), ゆっくり (slowly), しっかり (properly), じっと (still), ぐっすり (sleep soundly). Degree and time: すっかり (completely), ずっと (all along), だんだん (gradually), そろそろ (it's about time), きっと (surely). Feelings, often with する: びっくり (surprised), がっかり (disappointed), ほっと (relieved), わくわく (excited), どきどき (heart pounding), いらいら (irritated)."},
 ]
 
 BY_ID = {t["id"]: t for t in TOPICS}
@@ -80,6 +81,8 @@ JLPT_EN = {"lecture": "reading", "écriture": "writing", "vocabulaire": "vocabul
 def kind(topic: dict) -> str:
     if topic.get("order"):
         return "order"
+    if topic.get("vocab"):
+        return "vocab"   # a word to find among a few offered (onomatopoeia…)
     return "conjugation" if "form" in topic else "particle"
 
 

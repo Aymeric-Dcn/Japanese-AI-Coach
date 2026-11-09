@@ -4,7 +4,7 @@
 
 ## Le programme
 
-`curriculum.py` liste 29 thèmes dans l'ordre d'apprentissage, JLPT N5 puis N4. La session du jour propose les révisions de tout, plus des nouveaux exercices des **deux thèmes en cours**. Un thème est validé à 80 % de réussite sur ses 10 à 20 dernières réponses, ou d'office après 5 réponses justes d'affilée ; « Je maîtrise déjà » dans l'onglet Progrès le valide à la main. Le thème suivant se débloque alors.
+`curriculum.py` liste 30 thèmes dans l'ordre d'apprentissage, JLPT N5 puis N4. La session du jour propose les révisions de tout, plus des nouveaux exercices des **deux thèmes en cours**. Un thème est validé à 80 % de réussite sur ses 10 à 20 dernières réponses, ou d'office après 5 réponses justes d'affilée ; « Je maîtrise déjà » dans l'onglet Progrès le valide à la main. Le thème suivant se débloque alors.
 
 `fill_reserve.py` complète les thèmes en cours et le suivant (15 exercices non vus par thème par défaut, le double pour un point faible) : `--target 25`, `--all`, `--topics wa-ga,past`, `--no-llm`.
 
@@ -25,6 +25,7 @@
 | `adjectives`, `adverbs` | N5 : passé et négatif des adjectifs en い / な (高くなかった, 静かじゃない, いい → よかった) ; l'adjectif en adverbe (速く走る, 静かに話す) |
 | `shika-dake`, `te-kara`, `must-may` | N5 : しか (avec un négatif) / だけ ; 食べてから (après avoir) ; il faut / il ne faut pas / on peut / pas besoin (行かなければならない, 行ってはいけない, 行ってもいい, 行かなくてもいい) : la fin de la tournure reste, la traduction dit laquelle |
 | `tari` | N4 : 読んだり書いたりする (le premier たり est le trou) |
+| `mimetic` | onomatopées N4 (はっきり, ゆっくり, ずっと, わくわく…) : quatre mots proposés, les trois faux d'un autre type de sens |
 
 Les relatives, 前に / 後で, ても et les thèmes ci-dessus n'ont pas besoin de modèle : le trou, l'indice et l'explication viennent de règles (`clauses.py`, `patterns.py`).
 

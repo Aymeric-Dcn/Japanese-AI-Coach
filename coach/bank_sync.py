@@ -36,7 +36,7 @@ from coach import store
 from coach import words
 STATE_PATH = Path("data") / "bank_sync.json"
 # Kinds of exercise this version of the app can show. The bank may hold newer ones: they are skipped.
-SUPPORTED_KINDS = {"particle", "conjugation", "jlpt", "order"}
+SUPPORTED_KINDS = {"particle", "conjugation", "jlpt", "order", "vocab"}
 DEFAULT_URL = "https://raw.githubusercontent.com/Aymeric-Dcn/Japanese-AI-Coach-bank/main"
 FORMAT = 1
 PERSONAL_FIELDS = {"new_words"}           # depend on the student's Anki: never shared

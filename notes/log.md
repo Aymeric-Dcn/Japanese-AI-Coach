@@ -319,3 +319,9 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
   - `tari` (N4): the first 〜たり of a list of at least two; 行ったり来たり is skipped (Sudachi reads 行う).
 - Bank v6: 194 new exercises, each read by Claude (36 adjectives, 28 adverbs, 38 しか / だけ, 32 てから, 32 obligation and permission, 28 たり). Sentences with only an English translation were used for てから and たり (few have both), with a French translation written during the review. The other topics also got the readings of their cue verbs from the local reserve.
 - `tests/test_rules.py`: one test class for the new patterns (13 sentences added to `tests/sentences.json`).
+
+## 2026-11-09 — Onomatopoeia (擬態語)
+
+- New N4 topic `mimetic` (« Onomatopées : はっきり, ゆっくり… »), by rules in `patterns.py`: 22 words (manner, pace, degree, time, certainty, feelings). The blank is the word; four words are offered, the three wrong ones from other groups, so that no near-synonym is offered (わくわく / どきどき never together). Katakana in the sentence (ペラペラ) also accepts the hiragana. ホット (hot) is skipped.
+- New exercise kind `vocab` (`curriculum.kind`, accepted by `bank_sync`): words offered per exercise (`allowed_answers` kept by `save_to_reserve`), not counted among « all particles ». Older apps skip it.
+- Bank v7: 46 exercises, each read by Claude; where a generated wrong choice could also fit (しっかり休む, ずっと眠る, きっと眠る…) it was replaced by hand.

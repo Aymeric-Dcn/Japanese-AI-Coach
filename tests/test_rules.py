@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coach import words  # noqa: E402
-from coach.exercises import clauses, conjugate, word_order  # noqa: E402
+from coach.exercises import clauses, conjugate, patterns, word_order  # noqa: E402
 
 S = json.loads((Path(__file__).parent / "sentences.json").read_text(encoding="utf-8"))
 
@@ -107,6 +107,19 @@ class Patterns(unittest.TestCase):
             self.assertEqual(text(t, spans[0]), answer)
             self.assertEqual(mx.pair_rule({"しか", "だけ"}, t, spans[0][0], ""), [])
             self.assertIn(answer, clauses.notes("shika-dake", t, spans[0])["explanation"])
+
+
+    def test_mimetic(self):
+        t, span = self.blank("mimetic", "mimetic")                # 彼はぐっすり眠っているよ。
+        n = clauses.notes("mimetic", t, span)
+        self.assertEqual(n["answers"], ["ぐっすり"])
+        self.assertEqual(len(n["allowed_answers"]), 4)
+        self.assertIn("ぐっすり", n["allowed_answers"])
+        groups = {patterns.MIMETIC[w][2] for w in n["allowed_answers"] if w != "ぐっすり"}
+        self.assertNotIn(patterns.MIMETIC["ぐっすり"][2], groups)   # no near-synonym offered
+        t, span = self.blank("mimetic", "mimetic_kata")           # ペラペラ: katakana, hiragana accepted
+        self.assertEqual(clauses.notes("mimetic", t, span)["answers"], ["ペラペラ", "ぺらぺら"])
+        self.assertEqual(clauses.BLANKS["mimetic"](S["hot"]["tokens"]), [])   # ホット = hot
 
 
 class WordOrder(unittest.TestCase):

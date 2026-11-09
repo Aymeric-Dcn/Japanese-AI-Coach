@@ -12,6 +12,8 @@ Grammar patterns where the blank and its notes are written by rules (no model ne
     "adjective":  past and negative of い / な adjectives: 高くなかった, 静かだった, 元気じゃない, 大きくて.
     "adverb":     an adjective used as an adverb before a verb: 速く走る, 静かに話す.
     "shika-dake": the notes of the particle pair しか / だけ (the blank comes from make_exercises.particle_blanks).
+    "mimetic":    onomatopoeia and mimetic words (擬態語): はっきり, ゆっくり, ずっと, わくわく… The blank is the word,
+                  four of them are offered (the answer and three of other meanings).
 
 Every function returns at most one span per sentence ([] when there is none or more than one), and notes()
 returns {} when the form found is not the regular one: then the sentence is dropped rather than explained wrongly.
@@ -177,8 +179,74 @@ def adverb_blanks(tokens: list) -> list:
     return spans if len(spans) == 1 else []
 
 
+# Onomatopoeia and mimetic words (N4): meaning, group. Distractors come from the other groups, so that two
+# offered words never mean nearly the same thing (わくわく / どきどき).
+MIMETIC = {
+    "はっきり": ("clairement, nettement", "clearly, distinctly", "manner"),
+    "ゆっくり": ("lentement, tranquillement", "slowly, at ease", "pace"),
+    "しっかり": ("solidement, sérieusement, comme il faut", "firmly, properly", "manner"),
+    "ぴったり": ("pile, parfaitement ajusté", "exactly, a perfect fit", "manner"),
+    "そっと": ("doucement, sans bruit", "gently, quietly", "pace"),
+    "じっと": ("sans bouger, fixement", "still, fixedly", "pace"),
+    "ぺらぺら": ("couramment (une langue)", "fluently", "manner"),
+    "ぐっすり": ("profondément (dormir)", "soundly (sleep)", "pace"),
+    "すっかり": ("complètement (un changement, un oubli)", "completely", "degree"),
+    "さっぱり": ("frais, net ; avec un négatif : pas du tout", "refreshing; with a negative: not at all", "degree"),
+    "ずっと": ("tout le temps, depuis longtemps ; bien plus (comparaison)", "all along; far more", "time"),
+    "だんだん": ("petit à petit", "gradually", "time"),
+    "どんどん": ("de plus en plus, à toute allure", "more and more, rapidly", "time"),
+    "そろそろ": ("il est bientôt temps", "it's about time", "time"),
+    "きっと": ("sûrement, à coup sûr", "surely", "certainty"),
+    "びっくり": ("surpris (びっくりする)", "surprised", "feeling"),
+    "がっかり": ("déçu (がっかりする)", "disappointed", "feeling"),
+    "ほっと": ("soulagé (ほっとする)", "relieved", "feeling"),
+    "にこにこ": ("tout souriant (にこにこする)", "smiling", "feeling"),
+    "わくわく": ("impatient, tout excité (わくわくする)", "excited", "feeling"),
+    "どきどき": ("le cœur qui bat, la nervosité (どきどきする)", "heart pounding, nervous", "feeling"),
+    "いらいら": ("énervé, agacé (いらいらする)", "irritated", "feeling"),
+}
+
+
+def hiragana(word: str) -> str:
+    return "".join(chr(ord(c) - 96) if "ァ" <= c <= "ヶ" else c for c in word)
+
+
+def mimetic_blanks(tokens: list) -> list:
+    spans = [(k, k + 1) for k, t in enumerate(tokens)
+             if hiragana(t[0]) in MIMETIC and t[1] in ("副詞", "名詞", "形状詞") and t[0] != "ホット"]   # ホット = hot
+    return spans if len(spans) == 1 else []
+
+
+def mimetic_choices(word: str, seed: str) -> list:
+    """The answer and three words of other groups, in a fixed order that does not give the answer away."""
+    import random
+    group = MIMETIC[word][2]
+    rng = random.Random(seed)
+    others = rng.sample(sorted(w for w, v in MIMETIC.items() if v[2] != group), 3)
+    return sorted([word] + others, key=lambda w: rng.random())
+
+
+def _mimetic_notes(tokens: list, a: int) -> dict:
+    surface = tokens[a][0]
+    word = hiragana(surface)
+    fr, en, _ = MIMETIC[word]
+    seed = "".join(t[0] for t in tokens)
+    after = tokens[a + 1][4] if a + 1 < len(tokens) else ""
+    with_suru = after in ("する", "為る")
+    use = f" Ici avec する : {word}する." if with_suru else ""
+    use_en = f" Here with する: {word}する." if with_suru else ""
+    return {"cue": "", "cue_reading": "", "answers": _answers(surface, word),
+            "allowed_answers": mimetic_choices(word, seed),
+            "hint": "Lis la traduction : quel mot dit comment ça se passe, ou ce que l'on ressent ?",
+            "hint_en": "Read the translation: which word tells how it happens, or what one feels?",
+            "explanation": f"{word} = « {fr} ».{use} Ces mots (擬態語) décrivent une manière, un état ou un "
+                           f"sentiment ; beaucoup s'emploient seuls devant le verbe, ou avec する.",
+            "explanation_en": f"{word} = « {en} ».{use_en} These words (擬態語) describe a manner, a state or a "
+                              f"feeling; many are used alone before the verb, or with する."}
+
+
 BLANKS = {"must-may": must_may_blanks, "te-kara": te_kara_blanks, "tari": tari_blanks,
-          "adjective": adjective_blanks, "adverb": adverb_blanks}
+          "adjective": adjective_blanks, "adverb": adverb_blanks, "mimetic": mimetic_blanks}
 
 
 # ---------------------------------------------------------------------------
@@ -346,6 +414,8 @@ def notes(form: str, tokens: list, span: tuple) -> dict:
         return _adverb_notes(tokens, a, b)
     if form == "shika-dake":
         return _shika_dake(tokens, a)
+    if form == "mimetic":
+        return _mimetic_notes(tokens, a)
     verb = tokens[a]
     lemma, conj = verb[4], verb[6] if len(verb) > 6 else ""
     answer = "".join(t[0] for t in tokens[a:b])

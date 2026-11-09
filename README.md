@@ -23,7 +23,7 @@
 
 | | |
 | --- | --- |
-| **Session** | today's program (reviews + new exercises of the two current topics) or free practice by topic; particles, conjugations, relative clauses and subordinates (前に, 後で, ても, てから), adjectives and adverbs, obligation and permission, しか / だけ, たり, putting a sentence back in order from its translation; undo a misclick (Ctrl+Z), « actually I don't know it », suspend or report an exercise |
+| **Session** | today's program (reviews + new exercises of the two current topics) or free practice by topic; particles, conjugations, relative clauses and subordinates (前に, 後で, ても, てから), adjectives and adverbs, obligation and permission, しか / だけ, たり, onomatopoeia, putting a sentence back in order from its translation; undo a misclick (Ctrl+Z), « actually I don't know it », suspend or report an exercise |
 | **JLPT** | 漢字読み, 表記, 文脈規定, 文法形式, 並べ替え ★ by level; practice with instant correction, or timed mock exams scored by section |
 | **Teacher** | chat in three modes — questions and corrections, conversation in simple Japanese (7 situations), quiz on your weak points — grounded in your Anki grammar notes, the program and real sentences; local model, or Claude / ChatGPT with an API key |
 | **Progress** | stats, program with automatic progression, reviews managed by hand, reserve top-up, shared bank |
@@ -77,7 +77,7 @@ review.py, bank_sync.py, make_exercises.py   shortcuts for the commands used mos
 web/                     interface (index.html, app.css, app.js, i18n.js: French / English)
 coach/                   the app's core
   store.py, srs.py       progress database: reserve, answers, review schedule, chat
-  curriculum.py          the program: 29 topics N5 → N4, progression rules, grammar notes
+  curriculum.py          the program: 30 topics N5 → N4, progression rules, grammar notes
   review.py              quality control: revalidate, export, reject, import, approve
   bank_sync.py           shared bank: pull, contribute, import inbox, publish, send-texts
   tutor.py, knowledge.py, llm.py   the chat tutor, its references, Ollama / cloud models

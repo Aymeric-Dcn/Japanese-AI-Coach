@@ -4,7 +4,7 @@
 
 ## The program
 
-`curriculum.py` lists 29 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
+`curriculum.py` lists 30 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
 
 `fill_reserve.py` tops up the current topics and the next one (15 unseen exercises each by default, twice as many for a weak topic): `--target 25`, `--all`, `--topics wa-ga,past`, `--no-llm`.
 
@@ -25,6 +25,7 @@
 | `adjectives`, `adverbs` | N5: past and negative of い / な adjectives (高くなかった, 静かじゃない, いい → よかった); adjective as an adverb (速く走る, 静かに話す) |
 | `shika-dake`, `te-kara`, `must-may` | N5: しか (with a negative) / だけ; 食べてから (after doing); must / must not / may / need not (行かなければならない, 行ってはいけない, 行ってもいい, 行かなくてもいい): the end of the phrase stays, the translation tells which one |
 | `tari` | N4: 読んだり書いたりする (the first たり is blanked) |
+| `mimetic` | N4 onomatopoeia and mimetic words (はっきり, ゆっくり, ずっと, わくわく…): four words are offered, the three wrong ones of another kind of meaning |
 
 Relative clauses, 前に / 後で, ても and the topics above need no model: the blank, the hint and the explanation come from rules (`clauses.py`, `patterns.py`).
 

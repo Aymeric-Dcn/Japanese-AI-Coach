@@ -23,7 +23,7 @@
 
 | | |
 | --- | --- |
-| **Session** | programme du jour (révisions + nouveaux exercices des deux thèmes en cours) ou entraînement libre par thème ; particules, conjugaisons, propositions relatives et subordonnées (前に, 後で, ても, てから), adjectifs et adverbes, obligation et permission, しか / だけ, たり, remettre une phrase dans l'ordre d'après sa traduction ; annuler un mauvais clic (Ctrl+Z), « en fait je ne maîtrise pas », suspendre ou signaler un exercice |
+| **Session** | programme du jour (révisions + nouveaux exercices des deux thèmes en cours) ou entraînement libre par thème ; particules, conjugaisons, propositions relatives et subordonnées (前に, 後で, ても, てから), adjectifs et adverbes, obligation et permission, しか / だけ, たり, onomatopées, remettre une phrase dans l'ordre d'après sa traduction ; annuler un mauvais clic (Ctrl+Z), « en fait je ne maîtrise pas », suspendre ou signaler un exercice |
 | **JLPT** | 漢字読み, 表記, 文脈規定, 文法形式, 並べ替え ★ par niveau ; entraînement avec correction immédiate, ou examens blancs chronométrés notés par section |
 | **Prof** | chat en trois modes — questions et corrections, conversation en japonais simple (7 situations), quiz sur tes points faibles — appuyé sur tes fiches de grammaire Anki, le programme et de vraies phrases ; modèle local, ou Claude / ChatGPT avec une clé d'API |
 | **Progrès** | statistiques, programme avec progression automatique, révisions gérées à la main, remplissage de la réserve, banque partagée |
@@ -77,7 +77,7 @@ review.py, bank_sync.py, make_exercises.py   raccourcis des commandes les plus u
 web/                     l'interface (index.html, app.css, app.js, i18n.js : français / anglais)
 coach/                   le cœur de l'app
   store.py, srs.py       base de progression : réserve, réponses, planning des révisions, chat
-  curriculum.py          le programme : 29 thèmes N5 → N4, règles de progression, notes de grammaire
+  curriculum.py          le programme : 30 thèmes N5 → N4, règles de progression, notes de grammaire
   review.py              contrôle qualité : revalidate, export, reject, import, approve
   bank_sync.py           banque partagée : pull, contribute, import-inbox, publish, send-texts
   tutor.py, knowledge.py, llm.py   le prof, ses références, Ollama / modèles en ligne
