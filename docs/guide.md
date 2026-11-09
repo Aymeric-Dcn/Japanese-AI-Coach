@@ -4,7 +4,7 @@
 
 ## The program
 
-`curriculum.py` lists 23 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
+`curriculum.py` lists 29 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
 
 `fill_reserve.py` tops up the current topics and the next one (15 unseen exercises each by default, twice as many for a weak topic): `--target 25`, `--all`, `--topics wa-ga,past`, `--no-llm`.
 
@@ -22,8 +22,11 @@
 | `word-order` | N5: put the sentence back in order from the translation (see below) |
 | `volitional`, `nagara`, `ba`, `tara`, `causative`, `noni-node` | N4 |
 | `mae-ato`, `temo` | N4 clauses: 行く前に (always the dictionary form), 食べた後で (always the past), 降っても (even if) |
+| `adjectives`, `adverbs` | N5: past and negative of い / な adjectives (高くなかった, 静かじゃない, いい → よかった); adjective as an adverb (速く走る, 静かに話す) |
+| `shika-dake`, `te-kara`, `must-may` | N5: しか (with a negative) / だけ; 食べてから (after doing); must / must not / may / need not (行かなければならない, 行ってはいけない, 行ってもいい, 行かなくてもいい): the end of the phrase stays, the translation tells which one |
+| `tari` | N4: 読んだり書いたりする (the first たり is blanked) |
 
-Relative clauses, 前に / 後で and ても need no model: the blank, the hint and the explanation come from rules (`clauses.py`).
+Relative clauses, 前に / 後で, ても and the topics above need no model: the blank, the hint and the explanation come from rules (`clauses.py`, `patterns.py`).
 
 **Word order** (`word_order.py`): the translation is shown and the sentence is cut into pieces (a word with its particles), shuffled; you click them in order (Backspace takes the last one back). Japanese word order is free for the pieces that carry their particle, so any answer with the predicate last is right; the most usual order is shown when yours differs. To keep that true, only simple sentences are used: one predicate, and what describes a noun (私の, この, 大きい) glued to it.
 

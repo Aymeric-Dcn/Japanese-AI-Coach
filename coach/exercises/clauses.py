@@ -10,6 +10,7 @@ Subordinate clauses: where the blank goes, and the hint and explanation (written
   time and concession:
     - "mae-ato":       行く前に (always the dictionary form), 食べた後で (always the past).
     - "temo":          雨が降っても (て-form + も: even if).
+  more patterns (obligation and permission, てから, たり, adjectives, adverbs, しか / だけ): patterns.py.
 """
 
 from coach.exercises import conjugate
@@ -140,6 +141,8 @@ def temo_blanks(tokens: list) -> list:
 
 
 BLANKS = {"relative": relative_blanks, "mae-ato": mae_ato_blanks, "temo": temo_blanks}
+# Particle pairs whose notes are written by rules too (the blank itself comes from make_exercises).
+PARTICLE_NOTES = {frozenset({"しか", "だけ"}): "shika-dake"}
 
 
 # ---------------------------------------------------------------------------
@@ -148,6 +151,8 @@ BLANKS = {"relative": relative_blanks, "mae-ato": mae_ato_blanks, "temo": temo_b
 
 def notes(form: str, tokens: list, span: tuple) -> dict:
     """{"hint", "hint_en", "explanation", "explanation_en"} for a blank found above ({} if unsure)."""
+    if form in patterns.NOTES:
+        return patterns.notes(form, tokens, span)
     a, b = span
     verb = tokens[a]
     lemma, conj = verb[4], verb[6] if len(verb) > 6 else ""
@@ -209,3 +214,9 @@ def _notes_relative_ga(tokens: list, k: int) -> dict:
                            f"jamais は : は marque le thème de toute la phrase, ici « {topic} ».",
             "explanation_en": f"« {clause} » describes « {noun} »: it is a relative clause. Its subject takes が (or の), "
                               f"never は: は marks the topic of the whole sentence, here « {topic} »."}
+
+
+# Other patterns (obligation and permission, てから, たり, adjectives, adverbs): same interface, in patterns.py.
+from coach.exercises import patterns  # noqa: E402  (imported last: patterns uses the helpers above)
+
+BLANKS.update(patterns.BLANKS)

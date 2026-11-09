@@ -199,7 +199,9 @@ function showExercise() {
     // the verb with its reading above (furigana). When readings are hidden, a tap on the verb shows it.
     const cue = ex.cue_reading
       ? `<ruby class="cue" title="${esc(t("cue_tap"))}">${esc(ex.cue)}<rt>${esc(ex.cue_reading)}</rt></ruby>` : esc(ex.cue);
-    $("exo-choices").innerHTML = `${t("verb_to_conjugate")}<span class="ans" lang="ja">${cue}</span>` +
+    const label = ex.cue_kind === "adjective" ? "adjective_to_conjugate" : ex.cue_kind === "adverb" ? "adjective_to_adverb"
+      : "verb_to_conjugate";
+    $("exo-choices").innerHTML = `${t(label)}<span class="ans" lang="ja">${cue}</span>` +
       ` <span class="muted small">· ${t("kana_ok")}</span>`;
     const ruby = $("exo-choices").querySelector("ruby.cue");
     if (ruby) ruby.addEventListener("click", () => ruby.classList.toggle("shown"));

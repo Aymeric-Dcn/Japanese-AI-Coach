@@ -54,6 +54,61 @@ class Clauses(unittest.TestCase):
         self.assertEqual(clauses.temo_blanks(S["temo_ii"]["tokens"]), [])   # 〜てもいい: permission
 
 
+class Patterns(unittest.TestCase):
+    """Obligation and permission, てから, たり, adjectives, adverbs, しか / だけ (patterns.py)."""
+
+    def blank(self, form, name):
+        t = S[name]["tokens"]
+        spans = clauses.BLANKS[form](t)
+        self.assertEqual(len(spans), 1, name)
+        return t, spans[0]
+
+    def test_must_may(self):
+        for name, answer, kind in (("must_not", "座っては", "Interdiction"), ("must", "しなければ", "Obligation"),
+                                   ("may", "呼んでも", "Permission")):
+            t, span = self.blank("must-may", name)
+            self.assertEqual(text(t, span), answer)
+            n = clauses.notes("must-may", t, span)
+            self.assertTrue(n["explanation"].startswith(kind), name)
+        t, span = self.blank("must-may", "must")
+        self.assertIn("しなくては", clauses.notes("must-may", t, span)["answers"])   # both forms accepted
+        t, span = self.blank("must-may", "must_not")
+        self.assertIn("座っちゃ", clauses.notes("must-may", t, span)["answers"])
+
+    def test_te_kara_tari(self):
+        t, span = self.blank("te-kara", "te_kara")                # 熱い風呂に入ってから寝よう。
+        self.assertEqual(text(t, span), "入って")
+        t, span = self.blank("tari", "tari")                      # 雨が降ったりやんだりしている。
+        self.assertEqual(text(t, span), "降ったり")
+        self.assertIn("降った", clauses.notes("tari", t, span)["explanation"])
+        self.assertEqual(clauses.BLANKS["tari"](S["tari_iku"]["tokens"]), [])   # 行ったり read as 行う
+
+    def test_adjectives(self):
+        t, span = self.blank("adjective", "adj_na")               # 金持ちは好きじゃない。
+        n = clauses.notes("adjective", t, span)
+        self.assertEqual(n["answers"][0], "好きじゃない")
+        self.assertIn("好きではない", n["answers"])
+        t, span = self.blank("adjective", "adj_i")                # 昨日はとても寒かった。
+        self.assertEqual(text(t, span), "寒かった")
+        t, span = self.blank("adjective", "adj_ii")               # 無事でよかった
+        self.assertEqual(clauses.notes("adjective", t, span)["cue"], "いい")
+
+    def test_adverbs(self):
+        t, span = self.blank("adverb", "adverb")                  # その馬は速く走る。
+        self.assertEqual(text(t, span), "速く")
+        t, span = self.blank("adverb", "adverb_na")               # 親切に答えた
+        self.assertEqual(text(t, span), "親切に")
+
+    def test_shika_dake(self):
+        from coach.exercises import make_exercises as mx
+        for name, answer in (("shika", "しか"), ("dake", "だけ")):
+            t = S[name]["tokens"]
+            spans = mx.particle_blanks(t, {"しか", "だけ"}, {"副助詞"}, False)
+            self.assertEqual(text(t, spans[0]), answer)
+            self.assertEqual(mx.pair_rule({"しか", "だけ"}, t, spans[0][0], ""), [])
+            self.assertIn(answer, clauses.notes("shika-dake", t, spans[0])["explanation"])
+
+
 class WordOrder(unittest.TestCase):
     def test_tiles(self):
         o = S["order"]                                   # 彼は時々変です。

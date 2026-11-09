@@ -307,3 +307,15 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
   - `tools/` what is run by hand (build_bank, anki_sync, jlpt_questions, jlpt_data, build_exe, install_autostart, evaluate, compare_models, generate_sheet, anki_inspect, word_order, fill_reserve); each finds `coach/` by itself, so `python tools/x.py` works from the project folder;
   - `tests/`: `python -m unittest discover tests`, 12 tests of the rules (conjugation, relative / 前に / ても, word order, words of a sentence, readings of choices, exam furigana) on analyzer tokens kept in `tests/sentences.json` (no SudachiPy or bank.db needed); `eval/` moved to `tests/eval/`.
 - Files moved with `git mv` (history kept); imports rewritten (`from coach import store`…); paths that depended on a file's folder fixed (resources, build_exe, install_autostart). Checked: every module imports, every command's `--help`, a real generation (te-form sheet, word order), the reserve check, the server with the word card and JLPT readings, the server without SudachiPy on Python 3.9.
+
+## 2026-11-09 — Six new topics: adjectives, adverbs, しか / だけ, てから, obligation and permission, たり
+
+- Chosen from the student's own N5 / N4 checklist (the points marked unknown or fuzzy). All six are written by rules, no model: `coach/exercises/patterns.py` (same interface as `clauses.py`, which registers it), topics in `curriculum.py`:
+  - `adjectives` (N5): past / negative / negative past / て-form of い and な adjectives. The cue is the dictionary form (いい for よい), and the app says « Adjectif à conjuguer » (`cue_kind`). Both じゃない and ではない are accepted.
+  - `adverbs` (N5): 速く走る, 静かに話す. Left out: よく (« often »), 多く / 近く (nouns), そんなに / こんな風に, a particle に (幸せに満ちる: Sudachi's に of だ only), 〜くなる / 〜くする (another point).
+  - `shika-dake` (N5): particle pair with a rule in `pair_rule`: しか only before a negative, だけ only before an affirmative (だけ…ない is dropped). Notes written by rules too (`clauses.PARTICLE_NOTES`).
+  - `te-kara` (N5): the て-form before から; the note warns that 〜たから means « because ».
+  - `must-may` (N5): the end of the phrase stays (ならない, いけない, いい, 構わない) and the blank is the verb with its link, so the translation decides between must / must not / may / need not. Accepted too: なければ ↔ なくては, なきゃ, なくちゃ, ちゃ / じゃ.
+  - `tari` (N4): the first 〜たり of a list of at least two; 行ったり来たり is skipped (Sudachi reads 行う).
+- Bank v6: 194 new exercises, each read by Claude (36 adjectives, 28 adverbs, 38 しか / だけ, 32 てから, 32 obligation and permission, 28 たり). Sentences with only an English translation were used for てから and たり (few have both), with a French translation written during the review. The other topics also got the readings of their cue verbs from the local reserve.
+- `tests/test_rules.py`: one test class for the new patterns (13 sentences added to `tests/sentences.json`).

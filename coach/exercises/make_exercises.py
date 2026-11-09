@@ -65,7 +65,10 @@ FORM_NAMES = {"te": "la forme en て", "past": "le passé en た", "negative": "
               "volitional": "le volitif en う / よう", "nagara": "la forme en ながら (simultanéité)",
               "ba": "le conditionnel en ば", "tara": "le conditionnel en たら",
               "causative": "le causatif en せる / させる", "relative": "la forme simple devant un nom",
-              "mae-ato": "la forme devant 前に / 後で", "temo": "la forme en ても"}
+              "mae-ato": "la forme devant 前に / 後で", "temo": "la forme en ても",
+              "must-may": "l'obligation et la permission", "te-kara": "la forme en てから",
+              "tari": "la forme en たり", "adjective": "le passé et le négatif des adjectifs",
+              "adverb": "l'adverbe en く / に"}
 
 
 # ---------------------------------------------------------------------------
@@ -274,6 +277,11 @@ def pair_rule(targets: set, tokens: list, k: int, translation: str):
         if answer == "のに":
             return [] if despite and not because else None
         return [] if because and not despite else None   # のに for a purpose (行くのに便利) is dropped too
+    if targets == {"しか", "だけ"}:
+        negative = any(t[4] in ("ない", "ぬ", "ず") and t[1] in ("助動詞", "形容詞") for t in tokens[k + 1:])
+        if answer == "しか":
+            return [] if negative else None
+        return None if negative else []   # だけ…ない (« not only… ») would be read as しか: dropped
     if targets == {"と", "や"}:
         nxt = tokens[k + 1] if k + 1 < len(tokens) else None
         before = tokens[k - 1] if k else None
@@ -440,8 +448,10 @@ def find_candidates(targets: list = None, form: str = None, pos: str = "", min_w
         if form:
             ex["cue_reading"] = cue_reading(ex["cue"])
             ex["conj_type"] = tokens[a][6] if len(tokens[a]) > 6 else ""
-        if form in clauses.BLANKS or "relative" in pos_set:   # notes written by rules
-            written = clauses.notes(form or "relative-ga", tokens, (a, b))
+        note_form = form if form in clauses.BLANKS else (
+            "relative-ga" if "relative" in pos_set else clauses.PARTICLE_NOTES.get(frozenset(target_set)))
+        if note_form:   # notes written by rules
+            written = clauses.notes(note_form, tokens, (a, b))
             if not written:
                 continue
             ex.update(written)
