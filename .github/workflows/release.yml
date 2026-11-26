@@ -14,9 +14,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -26,7 +26,7 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover tests
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: |
@@ -39,9 +39,9 @@ jobs:
     env:
       PYTHONUTF8: "1"   # build_exe.py prints non-ASCII characters
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -51,7 +51,7 @@ jobs:
       - name: Build JapaneseCoach.exe
         run: python tools/build_exe.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: exe
           path: dist/JapaneseCoach.exe
@@ -61,14 +61,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
 
       - name: Read the release title
         id: title
         run: echo "title=$(cat release-notes/release-title.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Publish the GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: ${{ steps.title.outputs.title }}
           body_path: release-notes/release-body.md

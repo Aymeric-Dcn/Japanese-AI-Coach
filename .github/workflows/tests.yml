@@ -10,15 +10,16 @@ jobs:
   unittest:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
+        # 3.9: the oldest version the README supports. The runner image no longer ships it,
+        # so uv downloads a standalone build of each version.
         python-version: [ "3.9", "3.12" ]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@v8.0.0
 
       - name: Unit tests (exercise rules, no SudachiPy or bank needed)
-        run: python -m unittest discover tests -v
+        run: uv run --no-project --python ${{ matrix.python-version }} python -m unittest discover tests -v
