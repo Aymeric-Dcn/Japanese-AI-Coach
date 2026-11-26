@@ -1,0 +1,79 @@
+name: Release
+
+# Pushing a tag such as v0.4.0 checks the version and notes, runs the tests, builds
+# JapaneseCoach.exe on Windows and publishes the GitHub release the installed apps update from.
+# Prepare it with: python tools/new_release.py 0.4.0
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tag matches VERSION, release notes are filled in
+        run: python tools/new_release.py --check "$GITHUB_REF_NAME" --title-out release-title.txt --body-out release-body.md
+
+      - name: Unit tests
+        run: python -m unittest discover tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: |
+            release-title.txt
+            release-body.md
+
+  build:
+    needs: check
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"   # build_exe.py prints non-ASCII characters
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install "pyinstaller>=6,<7"
+
+      - name: Build JapaneseCoach.exe
+        run: python tools/build_exe.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/JapaneseCoach.exe
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+
+      - name: Read the release title
+        id: title
+        run: echo "title=$(cat release-notes/release-title.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.title.outputs.title }}
+          body_path: release-notes/release-body.md
+          # The asset name must stay JapaneseCoach.exe: coach/updater.py looks for it.
+          files: exe/JapaneseCoach.exe
+          fail_on_unmatched_files: true
+          # v0.4.0-beta.1 → pre-release, ignored by the installed apps' update check.
+          prerelease: ${{ contains(github.ref_name, '-') }}

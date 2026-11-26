@@ -5,8 +5,9 @@ Builds the Windows app: dist/JapaneseCoach.exe — one file, no console, nothing
     pip install pyinstaller
     python tools/build_exe.py
 
-Before building a new version, raise VERSION in coach/updater.py (0.2.0 → 0.3.0), then publish a GitHub release
-tagged v0.3.0 with dist/JapaneseCoach.exe attached: every installed app sees it and updates itself.
+Releases are built by GitHub Actions (.github/workflows/release.yml): run
+python tools/new_release.py 0.4.0, fill in docs/releases/v0.4.0.md, commit, then push the tag v0.4.0.
+Every installed app sees the new release and updates itself. This script is for local test builds.
 
 The .exe contains the server and the interface (standard library only). It opens in its own window
 (Edge or Chrome in app mode, the browser if neither is found) and stops when that window is closed. On first

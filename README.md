@@ -2,6 +2,8 @@
 
 *[Version française](README.fr.md)*
 
+[![Tests](https://github.com/Aymeric-Dcn/Japanese-AI-Coach/actions/workflows/tests.yml/badge.svg)](https://github.com/Aymeric-Dcn/Japanese-AI-Coach/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/Aymeric-Dcn/Japanese-AI-Coach)](https://github.com/Aymeric-Dcn/Japanese-AI-Coach/releases/latest)
+
 **A personal Japanese tutor that runs on your own computer.** Daily exercises built from *real* sentences, a JLPT N5 → N4 program, spaced repetition of your mistakes, JLPT-style questions and timed mock exams, and a chat with a tutor powered by a local LLM. Interface in French or English.
 
 <p align="center">
@@ -50,7 +52,7 @@ Anki ────► anki_sync.py ──► known words, lexicon, grammar notes,
 
 ## Getting started
 
-**Just want to use it?** Download `JapaneseCoach.exe` from the [Releases](https://github.com/Aymeric-Dcn/Japanese-AI-Coach/releases) page (Windows, no install): double-click, answer the welcome screen, and the reviewed exercises are downloaded. To build it yourself: `pip install pyinstaller` then `python tools/build_exe.py` → `dist/JapaneseCoach.exe`.
+**Just want to use it?** Download `JapaneseCoach.exe` from the [Releases](https://github.com/Aymeric-Dcn/Japanese-AI-Coach/releases) page (Windows, no install): double-click, answer the welcome screen, and the reviewed exercises are downloaded. To build it yourself: `pip install pyinstaller` then `python tools/build_exe.py` → `dist/JapaneseCoach.exe`. Releases are built by GitHub Actions: `python tools/new_release.py 0.4.0` raises the version and creates the release notes in `docs/releases/`, then pushing the tag `v0.4.0` runs the tests, builds the `.exe` on Windows and publishes the release.
 
 Tested on Windows with an RTX 4070 Super (12 GB) and 32 GB of RAM.
 
@@ -90,6 +92,8 @@ coach/                   the app's core
 tools/                   commands run by hand: build_bank, anki_sync, jlpt_questions, jlpt_data,
                          build_exe, install_autostart, evaluate, compare_models, generate_sheet…
 tests/                   python -m unittest discover tests (+ eval/: cases for evaluate.py)
+.github/workflows/       tests on every push; release: tag v* → .exe built on Windows → GitHub release
+docs/releases/           release notes, one file per version (title, English, French)
 resources/               kanji_info.json (KANJIDIC)
 deploy/                  Raspberry Pi service (install-pi.sh)
 notes/log.md             test log: models, prompts, what went wrong and how it was fixed
