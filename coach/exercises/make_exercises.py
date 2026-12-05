@@ -68,7 +68,8 @@ FORM_NAMES = {"te": "la forme en て", "past": "le passé en た", "negative": "
               "mae-ato": "la forme devant 前に / 後で", "temo": "la forme en ても",
               "must-may": "l'obligation et la permission", "te-kara": "la forme en てから",
               "tari": "la forme en たり", "adjective": "le passé et le négatif des adjectifs",
-              "adverb": "l'adverbe en く / に", "mimetic": "les onomatopées"}
+              "adverb": "l'adverbe en く / に", "mimetic": "les onomatopées", "mama": "la forme en たまま",
+              "without": "la forme en ないで / ずに", "give": "くれる / もらう / あげる"}
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +278,8 @@ def pair_rule(targets: set, tokens: list, k: int, translation: str):
         if answer == "のに":
             return [] if despite and not because else None
         return [] if because and not despite else None   # のに for a purpose (行くのに便利) is dropped too
+    if targets == {"まで", "までに"}:
+        return []   # deadline_blanks only keeps sentences whose verb decides
     if targets == {"しか", "だけ"}:
         negative = any(t[4] in ("ない", "ぬ", "ず") and t[1] in ("助動詞", "形容詞") for t in tokens[k + 1:])
         if answer == "しか":
@@ -299,6 +302,9 @@ def particle_blanks(tokens: list, targets: set, pos: set, any_context: bool) -> 
         return noni_node_blanks(tokens)
     if "relative" in pos:   # が in a relative clause (clauses.py)
         return clauses.relative_ga_blanks(tokens)
+    if targets == {"まで", "までに"}:   # まで / までに after a time (patterns.py)
+        from coach.exercises import patterns
+        return patterns.deadline_blanks(tokens)
     spans = [(k, k + 1) for k, t in enumerate(tokens) if normalize(t[0]) in targets and pos_matches(t, pos)]
     if len(spans) != 1:
         return []  # no target, or several (ambiguous blank)

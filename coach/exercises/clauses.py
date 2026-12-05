@@ -142,7 +142,7 @@ def temo_blanks(tokens: list) -> list:
 
 BLANKS = {"relative": relative_blanks, "mae-ato": mae_ato_blanks, "temo": temo_blanks}
 # Particle pairs whose notes are written by rules too (the blank itself comes from make_exercises).
-PARTICLE_NOTES = {frozenset({"しか", "だけ"}): "shika-dake"}
+PARTICLE_NOTES = {frozenset({"しか", "だけ"}): "shika-dake", frozenset({"まで", "までに"}): "deadline"}
 
 
 # ---------------------------------------------------------------------------

@@ -12,6 +12,7 @@ Grammar patterns where the blank and its notes are written by rules (no model ne
     "adjective":  past and negative of い / な adjectives: 高くなかった, 静かだった, 元気じゃない, 大きくて.
     "adverb":     an adjective used as an adverb before a verb: 速く走る, 静かに話す.
     "shika-dake": the notes of the particle pair しか / だけ (the blank comes from make_exercises.particle_blanks).
+    "mama", "without", "give", and the particle pair まで / までに ("deadline"): bloc 2, at the end of the file.
     "mimetic":    onomatopoeia and mimetic words (擬態語): はっきり, ゆっくり, ずっと, わくわく… The blank is the word,
                   four of them are offered (the answer and three of other meanings).
 
@@ -442,3 +443,228 @@ def notes(form: str, tokens: list, span: tuple) -> dict:
 
 
 NOTES = set(BLANKS) | {"shika-dake"}
+
+
+# ---------------------------------------------------------------------------
+# Bloc 2 (from the student's N4 mock exam): 〜たまま, 〜ないで / 〜ずに, まで / までに, くれる / もらう / あげる
+# ---------------------------------------------------------------------------
+
+def mama_blanks(tokens: list) -> list:
+    """開けた (blank) + まま: the past before まま."""
+    spans = []
+    for k in range(2, len(tokens)):
+        if tokens[k][0] == "まま" and tokens[k - 1][0] in ("た", "だ") and tokens[k - 1][1] == "助動詞" \
+                and _verb(tokens, k - 2):
+            spans.append((k - 2, k))
+    return spans if len(spans) == 1 else []
+
+
+REQUEST_AFTER = {"くださる", "下さる", "くれる", "呉れる", "ほしい", "欲しい", "いる", "居る", "おく", "置く",
+                 "もらう", "貰う", "ちょうだい", "頂戴", "いただく", "頂く", "いただける", "頂ける",
+                 "もらえる", "貰える", "済む", "すむ", "いい", "良い", "よい"}   # 〜ないでください (« don't »), 〜ないで済む…: other points
+
+
+def without_blanks(tokens: list) -> list:
+    """行かないで / 行かずに (blank) + the main action: « without doing »."""
+    spans = []
+    for k in range(len(tokens) - 3):
+        if not _verb(tokens, k):
+            continue
+        a, b, after = tokens[k + 1], tokens[k + 2], tokens[k + 3]
+        if after[1] == "補助記号" or after[4] in REQUEST_AFTER or after[2] == "終助詞" or after[0] in ("って", "と") \
+                or (after[0] in ("は", "も") and k + 4 < len(tokens) and tokens[k + 4][4] in ("いる", "居る")):
+            continue   # 〜ないでよ (« don't! »), 〜ずにはいられない (« can't help »): other points
+        if a[0] == "ない" and a[1] == "助動詞" and b[0] == "で" and b[1] == "助詞":
+            spans.append((k, k + 3))
+        elif a[0] == "ず" and a[1] == "助動詞" and b[0] == "に":
+            spans.append((k, k + 3))
+    return spans if len(spans) == 1 else []
+
+
+TIME_SUFFIX = ("日", "時", "年", "月", "週", "曜", "末", "分", "朝", "夜", "晩", "方", "後", "中")
+DURATIVE = {"待つ", "いる", "居る", "ある", "有る", "働く", "寝る", "眠る", "続く", "続ける", "住む", "遊ぶ", "泊まる",
+            "残る", "降る", "開く", "空く", "休む", "滞在", "勉強", "仕事", "練習", "営業", "我慢"}
+PUNCTUAL = {"終わる", "終える", "帰る", "来る", "着く", "出す", "返す", "決める", "届く", "済ませる", "済む", "戻る",
+            "出る", "払う", "送る", "知らせる", "片付ける", "仕上げる", "書き上げる", "読み終える", "始める",
+            "提出", "連絡", "完成", "出発", "到着", "返事", "予約", "準備", "報告", "決定", "返却", "用意", "卒業"}
+
+
+def _time_before(tokens: list, k: int) -> bool:
+    t = tokens[k - 1] if k else None
+    return bool(t) and t[1] == "名詞" and (t[2] in ("数詞", "助数詞") or (len(t) > 5 and t[5] == "副詞可能")
+                                         or t[0].endswith(TIME_SUFFIX))
+
+
+def deadline_verb(tokens: list, e: int) -> str:
+    """"punctual", "durative" or "" for the first predicate after まで(に)."""
+    for j in range(e, len(tokens)):
+        t = tokens[j]
+        if t[1] == "補助記号" and t[0] in ("。", "？", "！"):
+            return ""
+        if t[1] == "動詞" and t[2] != "非自立可能" or t[4] in ("する", "為る", "いる", "居る", "ある", "有る"):
+            lemma = t[4]
+            if lemma in ("する", "為る") and j:
+                lemma = tokens[j - 1][4] if tokens[j - 1][1] == "名詞" else (tokens[j - 2][4] if j > 1 and tokens[j - 1][0] == "を" else lemma)
+            if lemma in PUNCTUAL:
+                return "punctual"
+            if lemma in DURATIVE:
+                return "durative"
+            return ""
+    return ""
+
+
+def deadline_blanks(tokens: list) -> list:
+    """まで (blank) or までに (blank) after a time, when the verb after tells which one."""
+    spans = []
+    for k, t in enumerate(tokens):
+        if t[0] != "まで" or t[1] != "助詞" or not _time_before(tokens, k):
+            continue
+        with_ni = k + 1 < len(tokens) and tokens[k + 1][0] == "に" and tokens[k + 1][1] == "助詞"
+        e = k + 2 if with_ni else k + 1
+        kind = deadline_verb(tokens, e)
+        if (with_ni and kind == "punctual") or (not with_ni and kind == "durative"):
+            spans.append((k, e))
+    return spans if len(spans) == 1 else []
+
+
+GIVE = {"くれる": "くれ", "もらう": "もら", "あげる": "あげ"}
+GIVE_FORMS = {   # form → (くれる, もらう, あげる)
+    "dict": ("くれる", "もらう", "あげる"), "past": ("くれた", "もらった", "あげた"),
+    "masu": ("くれます", "もらいます", "あげます"), "mashita": ("くれました", "もらいました", "あげました"),
+    "nai": ("くれない", "もらわない", "あげない"), "nakatta": ("くれなかった", "もらわなかった", "あげなかった"),
+    "masen": ("くれません", "もらいません", "あげません"), "tai": ("くれたい", "もらいたい", "あげたい"),
+    "volitional": ("くれよう", "もらおう", "あげよう"), "mashou": ("くれましょう", "もらいましょう", "あげましょう"),
+    "te_iru": ("くれている", "もらっている", "あげている")}
+GIVE_ORDER = ("くれる", "もらう", "あげる")
+
+
+def give_span(tokens: list, k: int):
+    """(end, form, verb) of くれる / もらう / あげる after the て-form at k, or None."""
+    if not (_te(tokens[k]) and k + 1 < len(tokens)):
+        return None
+    aux = tokens[k + 1]
+    if aux[4] not in GIVE or aux[1] != "動詞" or not aux[0].startswith(GIVE[aux[4]]) or k == 0 or tokens[k - 1][1] != "動詞":
+        return None
+    e = k + 2
+    while e < len(tokens) and tokens[e][1] == "助動詞":
+        e += 1
+    if e < len(tokens) and tokens[e][0] in ("て", "で") and e + 1 < len(tokens) and tokens[e + 1][4] in ("いる", "居る"):
+        e += 2
+    surface = "".join(t[0] for t in tokens[k + 1:e])
+    i = GIVE_ORDER.index(aux[4])
+    form = next((f for f, v in GIVE_FORMS.items() if v[i] == surface), None)
+    if not form:
+        return None
+    return e, form, aux[4]
+
+
+def give_blanks(tokens: list) -> list:
+    spans = []
+    for k in range(1, len(tokens) - 1):
+        found = give_span(tokens, k)
+        if found:
+            e, form, verb = found
+            if verb == "もらう" and not any(t[0] in ("に", "から") and t[1] == "助詞" for t in tokens[:k]):
+                continue   # もらう with no に / から: whom the favour came from is not in the sentence
+            spans.append((k + 1, e))
+    return spans if len(spans) == 1 else []
+
+
+def _mama_notes(tokens: list, a: int, b: int) -> dict:
+    verb = tokens[a]
+    answer = "".join(t[0] for t in tokens[a:b])
+    d = conjugate.describe(verb[4], "past", answer, verb[6] if len(verb) > 6 else "")
+    if not d:
+        return {}
+    return {"hint": d["hint"] + " Puis まま.", "hint_en": d["hint_en"] + " Then まま.",
+            "explanation": f"{d['rule']} 〜たまま = « en laissant tel quel » : l'état créé par l'action continue alors qu'on "
+                           f"attendrait qu'il change (電気をつけたまま寝た : je me suis endormi la lumière allumée). "
+                           f"Devant まま, le verbe est toujours au passé en た.",
+            "explanation_en": f"{d['rule_en']} 〜たまま = « leaving it as it is »: the state created by the action goes on "
+                              f"when you would expect it to change (電気をつけたまま寝た: I fell asleep with the light on). "
+                              f"Before まま the verb is always in the た past."}
+
+
+def _without_notes(tokens: list, a: int, b: int) -> dict:
+    verb = tokens[a]
+    lemma, conj = verb[4], verb[6] if len(verb) > 6 else ""
+    answer, kana = "".join(t[0] for t in tokens[a:b]), _kana(tokens, a, b)
+    neg = conjugate.conjugate(lemma, "negative", conj)
+    suru = conjugate.verb_class(lemma, conj) == "suru"
+    if answer.endswith("ないで"):
+        stem, rstem = verb[0], verb[3]
+        if neg != stem + "ない":
+            return {}
+        zuni = (stem[:-1] + "せ" if suru and stem.endswith("し") else stem) + "ずに"
+        zuni_kana = (rstem[:-1] + "せ" if suru and rstem.endswith("し") else rstem) + "ずに"
+        naide = answer
+    else:
+        stem, rstem = verb[0], verb[3]
+        base = stem[:-1] + "し" if suru and stem.endswith("せ") else stem
+        if neg != base + "ない":
+            return {}
+        naide, zuni, zuni_kana = base + "ないで", answer, kana
+    return {"answers": _answers(answer, kana, naide, zuni, zuni_kana),
+            "hint": "« Sans + verbe » : le négatif en ない + で (ou ずに, à l'écrit).",
+            "hint_en": "« Without doing »: the ない negative + で (or ずに, in writing).",
+            "explanation": f"{neg} → {naide} = « sans {lemma} » : l'action principale se fait sans celle-ci. "
+                           f"À l'écrit on dit aussi {zuni} (même sens ; する → せずに). Attention : en fin de phrase, "
+                           f"〜ないでください = « ne fais pas ».",
+            "explanation_en": f"{neg} → {naide} = « without {lemma} »: the main action happens without this one. "
+                              f"In writing also {zuni} (same meaning; する → せずに). Careful: at the end of a sentence, "
+                              f"〜ないでください = « please don't »."}
+
+
+def _deadline_notes(tokens: list, a: int, b: int) -> dict:
+    time = tokens[a - 1][0]
+    if b - a == 2:
+        return {"hint": "L'action dure jusqu'à ce moment-là, ou elle se fait une fois avant cette limite ?",
+                "hint_en": "Does the action last until then, or happen once before that limit?",
+                "explanation": f"{time}までに = « d'ici {time}, au plus tard » : l'action se fait une fois, avant la "
+                               f"limite (終わる, 帰る, 出す…). まで (« jusqu'à ») irait avec une action qui dure jusque-là "
+                               f"(待つ, いる, 働く…).",
+                "explanation_en": f"{time}までに = « by {time} »: the action happens once, before the limit (終わる, 帰る, "
+                                  f"出す…). まで (« until ») would go with an action that lasts until then (待つ, いる, 働く…)."}
+    return {"hint": "L'action dure jusqu'à ce moment-là, ou elle se fait une fois avant cette limite ?",
+            "hint_en": "Does the action last until then, or happen once before that limit?",
+            "explanation": f"{time}まで = « jusqu'à {time} » : l'action dure tout ce temps-là (待つ, いる, 働く…). までに "
+                           f"(« d'ici à ») irait avec une action qui se fait une fois avant la limite (終わる, 出す…).",
+            "explanation_en": f"{time}まで = « until {time} »: the action lasts all that time (待つ, いる, 働く…). までに "
+                              f"(« by ») would go with an action done once before the limit (終わる, 出す…)."}
+
+
+GIVE_FR = {"くれる": "くれる : quelqu'un fait quelque chose POUR MOI (ou pour mon groupe). Celui qui rend service est "
+                    "le sujet (が / は).",
+           "もらう": "もらう : JE reçois le service. Je suis le sujet ; celui qui rend service prend に (ou から).",
+           "あげる": "あげる : je fais quelque chose pour quelqu'un d'autre (ou une personne pour une autre, pas pour moi)."}
+GIVE_EN = {"くれる": "くれる: someone does something FOR ME (or my group). The one doing the favour is the subject (が / は).",
+           "もらう": "もらう: I receive the favour. I am the subject; the one doing it takes に (or から).",
+           "あげる": "あげる: I do something for someone else (or someone does it for another person, not for me)."}
+
+
+def _give_notes(tokens: list, a: int, b: int) -> dict:
+    found = give_span(tokens, a - 1)
+    if not found or found[0] != b:
+        return {}
+    _, form, verb = found
+    answer = "".join(t[0] for t in tokens[a:b])
+    te = tokens[a - 2][0] + tokens[a - 1][0]
+    return {"cue": "", "cue_reading": "", "answers": [answer], "allowed_answers": list(GIVE_FORMS[form]),
+            "hint": "Qui rend service à qui ? Regarde la traduction, et la particule de la personne (が / は ou に).",
+            "hint_en": "Who does the favour for whom? Look at the translation, and at the person's particle (が / は or に).",
+            "explanation": f"{te}{answer}. {GIVE_FR[verb]}",
+            "explanation_en": f"{te}{answer}. {GIVE_EN[verb]}"}
+
+
+BLANKS.update({"mama": mama_blanks, "without": without_blanks, "give": give_blanks})
+_BLOC2_NOTES = {"mama": _mama_notes, "without": _without_notes, "give": _give_notes, "deadline": _deadline_notes}
+_notes_bloc1 = notes
+
+
+def notes(form: str, tokens: list, span: tuple) -> dict:   # noqa: F811  (bloc 2 forms, then bloc 1)
+    if form in _BLOC2_NOTES:
+        return _BLOC2_NOTES[form](tokens, span[0], span[1])
+    return _notes_bloc1(form, tokens, span)
+
+
+NOTES = set(BLANKS) | {"shika-dake", "deadline"}
