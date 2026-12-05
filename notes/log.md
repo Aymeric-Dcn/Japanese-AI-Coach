@@ -335,3 +335,13 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
   - `give-receive` (kind `vocab`): the auxiliary after the て-form; くれる / もらう / あげる offered in the same form (くれた / もらった / あげた…). もらう kept only with に / から earlier in the sentence.
 - Bank v8: 115 new exercises, each read by Claude (25 たまま, 28 ないで / ずに, 30 まで / までに, 32 くれる / もらう / あげる); English-only sentences got a French translation during the review.
 - `tests/test_rules.py`: four tests (9 sentences added to `tests/sentences.json`), 23 tests in all.
+
+## 2026-12-06 — Four more topics from the mock exam: ている, 〜くなる / 〜にする, the passive, てしまう
+
+- The rest of the student's N4 mock mistakes (かっています, 大切にする, さびしくなくなりました, 反対されても, こわしてしまった). By rules in `patterns.py`:
+  - `te-iru` (N5, after the て-form): verb + て + いる + endings; 〜てる also accepted.
+  - `naru-suru` (N5, after adverbs, form `become`): adjective in く / に + なる / する + endings, with 〜くなくなる; 〜くなっている is left for ている. New `cue_kind` "become" (web/app.js, i18n.js).
+  - `passive` (N4): verb + れる / られる + endings, only with に / から / によって earlier; いる (〜ずにはいられない) and られる + negative (potential) skipped. `conjugate.describe` now explains the passive too.
+  - `shimau` (N4): verb + て + しまう + endings; 〜ちゃう / 〜じゃう accepted.
+- Bank v9: 115 new exercises, each read by Claude (31 ている, 25 なる / する, 30 passive, 29 てしまう).
+- `tests/test_rules.py`: three tests (6 sentences added), 25 tests in all.

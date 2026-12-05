@@ -4,7 +4,7 @@
 
 ## The program
 
-`curriculum.py` lists 34 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
+`curriculum.py` lists 38 topics in teaching order, JLPT N5 then N4. The daily session brings reviews of everything plus new exercises from the **two current topics**. A topic is passed at 80 % right over its last 10–20 answers, or straight away after 5 right answers in a row; « I already know this » in the Progress tab passes it by hand. The next topic then unlocks.
 
 `fill_reserve.py` tops up the current topics and the next one (15 unseen exercises each by default, twice as many for a weak topic): `--target 25`, `--all`, `--topics wa-ga,past`, `--no-llm`.
 
@@ -25,6 +25,10 @@
 | `adjectives`, `adverbs` | N5: past and negative of い / な adjectives (高くなかった, 静かじゃない, いい → よかった); adjective as an adverb (速く走る, 静かに話す) |
 | `shika-dake`, `te-kara`, `must-may` | N5: しか (with a negative) / だけ; 食べてから (after doing); must / must not / may / need not (行かなければならない, 行ってはいけない, 行ってもいい, 行かなくてもいい): the end of the phrase stays, the translation tells which one |
 | `tari` | N4: 読んだり書いたりする (the first たり is blanked) |
+| `te-iru` | N5 〜ている (ongoing, state, habit); spoken 〜てる accepted |
+| `become` | N5 adjective + なる / する (暑くなった, 大切にする, 〜くなくなる); the app says « Adjective + なる / する » (`cue_kind`) |
+| `passive` | N4 passive, only when the one doing the action is in the sentence (に / から / によって); られる + negative is skipped (nearly always the potential) |
+| `shimau` | N4 〜てしまう; spoken 〜ちゃう / 〜じゃう accepted |
 | `mama` | N4 〜たまま: the た past before まま (電気をつけたまま寝た) |
 | `without` | N4 〜ないで / 〜ずに « without doing », both accepted (する → しないで / せずに); 〜ないでください, 〜ないでよ, 〜ずにはいられない, 〜ないで済む are left out |
 | `made-madeni` | N4 particle pair after a time word: kept only when the verb decides (待つ, いる, 働く → まで; 帰る, 着く, 提出する → までに) |

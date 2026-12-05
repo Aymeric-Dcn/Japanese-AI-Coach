@@ -4,7 +4,7 @@
 
 ## Le programme
 
-`curriculum.py` liste 34 thèmes dans l'ordre d'apprentissage, JLPT N5 puis N4. La session du jour propose les révisions de tout, plus des nouveaux exercices des **deux thèmes en cours**. Un thème est validé à 80 % de réussite sur ses 10 à 20 dernières réponses, ou d'office après 5 réponses justes d'affilée ; « Je maîtrise déjà » dans l'onglet Progrès le valide à la main. Le thème suivant se débloque alors.
+`curriculum.py` liste 38 thèmes dans l'ordre d'apprentissage, JLPT N5 puis N4. La session du jour propose les révisions de tout, plus des nouveaux exercices des **deux thèmes en cours**. Un thème est validé à 80 % de réussite sur ses 10 à 20 dernières réponses, ou d'office après 5 réponses justes d'affilée ; « Je maîtrise déjà » dans l'onglet Progrès le valide à la main. Le thème suivant se débloque alors.
 
 `fill_reserve.py` complète les thèmes en cours et le suivant (15 exercices non vus par thème par défaut, le double pour un point faible) : `--target 25`, `--all`, `--topics wa-ga,past`, `--no-llm`.
 
@@ -25,6 +25,10 @@
 | `adjectives`, `adverbs` | N5 : passé et négatif des adjectifs en い / な (高くなかった, 静かじゃない, いい → よかった) ; l'adjectif en adverbe (速く走る, 静かに話す) |
 | `shika-dake`, `te-kara`, `must-may` | N5 : しか (avec un négatif) / だけ ; 食べてから (après avoir) ; il faut / il ne faut pas / on peut / pas besoin (行かなければならない, 行ってはいけない, 行ってもいい, 行かなくてもいい) : la fin de la tournure reste, la traduction dit laquelle |
 | `tari` | N4 : 読んだり書いたりする (le premier たり est le trou) |
+| `te-iru` | N5 〜ている (en cours, état, habitude) ; 〜てる (oral) accepté |
+| `become` | N5 adjectif + なる / する (暑くなった, 大切にする, 〜くなくなる) ; l'app affiche « Adjectif + なる / する » (`cue_kind`) |
+| `passive` | N4 passif, seulement quand celui qui fait l'action est dans la phrase (に / から / によって) ; られる + négatif est écarté (presque toujours le potentiel) |
+| `shimau` | N4 〜てしまう ; 〜ちゃう / 〜じゃう (oral) accepté |
 | `mama` | N4 〜たまま : le passé en た devant まま (電気をつけたまま寝た) |
 | `without` | N4 〜ないで / 〜ずに « sans faire », les deux acceptés (する → しないで / せずに) ; 〜ないでください, 〜ないでよ, 〜ずにはいられない, 〜ないで済む sont écartés |
 | `made-madeni` | N4, paire de particules après un mot de temps : gardée seulement si le verbe tranche (待つ, いる, 働く → まで ; 帰る, 着く, 提出する → までに) |
