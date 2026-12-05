@@ -325,3 +325,13 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
 - New N4 topic `mimetic` (« Onomatopées : はっきり, ゆっくり… »), by rules in `patterns.py`: 22 words (manner, pace, degree, time, certainty, feelings). The blank is the word; four words are offered, the three wrong ones from other groups, so that no near-synonym is offered (わくわく / どきどき never together). Katakana in the sentence (ペラペラ) also accepts the hiragana. ホット (hot) is skipped.
 - New exercise kind `vocab` (`curriculum.kind`, accepted by `bank_sync`): words offered per exercise (`allowed_answers` kept by `save_to_reserve`), not counted among « all particles ». Older apps skip it.
 - Bank v7: 46 exercises, each read by Claude; where a generated wrong choice could also fit (しっかり休む, ずっと眠る, きっと眠る…) it was replaced by hand.
+
+## 2026-12-06 — Four topics from the N4 mock exam: 〜たまま, 〜ないで / 〜ずに, まで / までに, くれる / もらう / あげる
+
+- Chosen from the student's grammar mistakes on a JLPT N4 mock (までには, 〜たまま, もらいました, 〜ても…). All four by rules in `patterns.py`, topics in `curriculum.py` (N4, before ば):
+  - `mama`: the た past before まま; notes from `conjugate.describe`.
+  - `without`: verb + ないで / ずに followed by the main action. Both forms accepted, with kana (する → しないで / せずに). Left out: 〜ないでください / くれ / ほしい / もらえる (a request), 〜ないでよ, 〜ないでって, 〜ずにはいられない, 〜ないで済む / いい.
+  - `made-madeni`: particle pair; `deadline_blanks`, hooked in `particle_blanks`, keeps まで(に) after a time word only when the next verb decides (a set of lasting verbs → まで, a set of one-off verbs and する nouns → までに).
+  - `give-receive` (kind `vocab`): the auxiliary after the て-form; くれる / もらう / あげる offered in the same form (くれた / もらった / あげた…). もらう kept only with に / から earlier in the sentence.
+- Bank v8: 115 new exercises, each read by Claude (25 たまま, 28 ないで / ずに, 30 まで / までに, 32 くれる / もらう / あげる); English-only sentences got a French translation during the review.
+- `tests/test_rules.py`: four tests (9 sentences added to `tests/sentences.json`), 23 tests in all.
