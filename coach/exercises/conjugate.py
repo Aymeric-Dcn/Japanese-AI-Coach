@@ -98,10 +98,10 @@ def forms(lemma: str, conj_type: str = "", reading: str = "") -> dict:
 # How a form is built, in words (hints and explanations of the exercises)
 # ---------------------------------------------------------------------------
 
-SUFFIX = {"masu": "ます", "negative": "ない", "tai": "たい", "volitional": "う", "ba": "ば", "causative": "せる", "nagara": "ながら"}
-GODAN_ROW = {"masu": 1, "tai": 1, "nagara": 1, "negative": 0, "causative": 0, "ba": 2, "volitional": 3}
+SUFFIX = {"masu": "ます", "negative": "ない", "tai": "たい", "volitional": "う", "ba": "ば", "causative": "せる", "passive": "れる", "nagara": "ながら"}
+GODAN_ROW = {"masu": 1, "tai": 1, "nagara": 1, "negative": 0, "causative": 0, "passive": 0, "ba": 2, "volitional": 3}
 ICHIDAN_SUFFIX = {"masu": "ます", "te": "て", "past": "た", "negative": "ない", "tai": "たい", "volitional": "よう",
-                  "ba": "れば", "tara": "たら", "causative": "させる", "nagara": "ながら"}
+                  "ba": "れば", "tara": "たら", "causative": "させる", "passive": "られる", "nagara": "ながら"}
 TE_RULE = {"fr": "う・つ・る → って, む・ぶ・ぬ → んで, く → いて, ぐ → いで, す → して",
            "en": "う・つ・る → って, む・ぶ・ぬ → んで, く → いて, ぐ → いで, す → して"}
 TE_WORD = {"te": "て", "past": "た", "tara": "たら"}

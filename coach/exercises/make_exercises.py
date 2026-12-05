@@ -69,7 +69,9 @@ FORM_NAMES = {"te": "la forme en て", "past": "le passé en た", "negative": "
               "must-may": "l'obligation et la permission", "te-kara": "la forme en てから",
               "tari": "la forme en たり", "adjective": "le passé et le négatif des adjectifs",
               "adverb": "l'adverbe en く / に", "mimetic": "les onomatopées", "mama": "la forme en たまま",
-              "without": "la forme en ないで / ずに", "give": "くれる / もらう / あげる"}
+              "without": "la forme en ないで / ずに", "give": "くれる / もらう / あげる",
+              "passive": "le passif en れる / られる", "te-iru": "la forme en ている", "shimau": "la forme en てしまう",
+              "become": "l'adjectif + なる / する"}
 
 
 # ---------------------------------------------------------------------------

@@ -668,3 +668,217 @@ def notes(form: str, tokens: list, span: tuple) -> dict:   # noqa: F811  (bloc 2
 
 
 NOTES = set(BLANKS) | {"shika-dake", "deadline"}
+
+
+# ---------------------------------------------------------------------------
+# Bloc 3 (the rest of the N4 mock exam): passive, 〜ている, 〜てしまう, 〜くなる / 〜にする
+# ---------------------------------------------------------------------------
+
+def _chain(tokens: list, e: int) -> int:
+    """End of the 助動詞 after a verb (た, ます, ない, まし + た…), with a final て / で if there is one
+    (褒められて, 住んでいて): the blank never cuts a word in two."""
+    while e < len(tokens) and tokens[e][1] == "助動詞":
+        e += 1
+    if e < len(tokens) and _te(tokens[e]):
+        e += 1
+    return e
+
+
+def _safe(verb: list, form: str) -> str:
+    try:
+        return conjugate.conjugate(verb[4], form, verb[6] if len(verb) > 6 else "")
+    except (KeyError, IndexError):
+        return ""   # katakana or odd lemmas (バズる…)
+
+
+def _agent_before(tokens: list, k: int) -> bool:
+    return any(t[0] in ("に", "から") and t[1] == "助詞" for t in tokens[:k]) or \
+        any(t[0] == "によって" or (t[0] == "に" and i + 1 < k and tokens[i + 1][4] in ("よる", "因る")) for i, t in enumerate(tokens[:k]))
+
+
+def passive_span(tokens: list, k: int):
+    if not _verb(tokens, k) or k + 1 >= len(tokens):
+        return None
+    aux = tokens[k + 1]
+    if aux[1] != "助動詞" or aux[4] not in ("れる", "られる"):
+        return None
+    verb = tokens[k]
+    passive = _safe(verb, "passive")
+    if not passive or not (verb[0] + aux[0]).startswith(passive[:-1]):
+        return None
+    return _chain(tokens, k + 2)
+
+
+def passive_blanks(tokens: list) -> list:
+    """褒められた (blank): the passive, when the one doing the action is in the sentence (に / から)."""
+    spans = []
+    for k in range(len(tokens) - 1):
+        e = passive_span(tokens, k)
+        if not e or not _agent_before(tokens, k) or tokens[k][4] in ("いる", "居る"):
+            continue   # 〜ずにはいられない: another point
+        if tokens[k + 1][4] == "られる" and any(t[4] in ("ない", "ぬ") for t in tokens[k + 2:e]):
+            continue   # 答えられない, 来られない: almost always the potential
+        if True:
+            spans.append((k, e))
+    return spans if len(spans) == 1 else []
+
+
+def aux_span(tokens: list, k: int, lemmas: tuple):
+    """住ん + で + い + ます: end of « verb + て + auxiliary (いる / しまう) + its endings », or None."""
+    if k + 2 >= len(tokens) or not _verb(tokens, k) or not _te(tokens[k + 1]):
+        return None
+    aux = tokens[k + 2]
+    if aux[1] != "動詞" or aux[4] not in lemmas:
+        return None
+    if lemmas[0] == "いる" and not aux[0].startswith("い"):
+        return None   # 〜てる (spoken): only the full form in the sentence
+    if lemmas[0] == "しまう" and not aux[0].startswith("しま"):
+        return None   # 〜ちゃう
+    te = _safe(tokens[k], "te")
+    if te != tokens[k][0] + tokens[k + 1][0]:
+        return None
+    return _chain(tokens, k + 3)
+
+
+def te_iru_blanks(tokens: list) -> list:
+    spans = [(k, e) for k in range(len(tokens) - 2) for e in [aux_span(tokens, k, ("いる", "居る"))] if e]
+    return spans if len(spans) == 1 else []
+
+
+def shimau_blanks(tokens: list) -> list:
+    spans = [(k, e) for k in range(len(tokens) - 2) for e in [aux_span(tokens, k, ("しまう", "仕舞う"))] if e]
+    return spans if len(spans) == 1 else []
+
+
+BECOME_VERBS = {"なる": "なる", "成る": "なる", "する": "する", "為る": "する"}
+
+
+def become_span(tokens: list, a: int):
+    """(end, adjective, verb) for 大きく + なる / 静か + に + する (+ endings), or None."""
+    t = tokens[a]
+    kind = _adjective(t)
+    if a and tokens[a - 1][0] in ("お", "ご"):
+        return None
+    if kind == "i" and t[0].endswith("く"):
+        v = a + 1
+        if v < len(tokens) and tokens[v][0] == "なく" and tokens[v][1] == "形容詞":
+            v += 1   # さびしくなくなる: no longer
+    elif kind == "na" and a + 1 < len(tokens) and tokens[a + 1][0] == "に" and tokens[a + 1][1] == "助動詞":
+        v = a + 2
+    else:
+        return None
+    if v >= len(tokens) or tokens[v][1] != "動詞" or tokens[v][4] not in BECOME_VERBS:
+        return None
+    e = _chain(tokens, v + 1)
+    if e < len(tokens) and tokens[e][1] == "動詞" and tokens[e][2] == "非自立可能" and tokens[e - 1][0] in ("て", "で"):
+        return None   # 大きくなっている: ている is another point
+    lemma = "いい" if t[4] in ("良い", "よい") else t[4]
+    return e, lemma, BECOME_VERBS[tokens[v][4]]
+
+
+def become_blanks(tokens: list) -> list:
+    spans = []
+    for a in range(len(tokens) - 1):
+        found = become_span(tokens, a)
+        if found:
+            spans.append((a, found[0]))
+    return spans if len(spans) == 1 else []
+
+
+def _rest(answer: str, base: str) -> str:
+    return f" Puis {base} → {answer}." if answer != base else ""
+
+
+def _rest_en(answer: str, base: str) -> str:
+    return f" Then {base} → {answer}." if answer != base else ""
+
+
+def _passive_notes(tokens: list, a: int, b: int) -> dict:
+    verb = tokens[a]
+    conj = verb[6] if len(verb) > 6 else ""
+    passive = conjugate.conjugate(verb[4], "passive", conj)
+    d = conjugate.describe(verb[4], "passive", passive, conj)
+    if not d:
+        return {}
+    answer, kana = "".join(t[0] for t in tokens[a:b]), _kana(tokens, a, b)
+    return {"answers": _answers(answer, kana), "hint": d["hint"] + " Puis au passif.",
+            "hint_en": d["hint_en"] + " Then the passive.",
+            "explanation": f"{d['rule']}{_rest(answer, passive)} Passif : le sujet subit l'action, et celui qui la fait "
+                           f"prend に (先生に褒められた : j'ai été félicité par le prof). Godan : -a + れる (盗まれる), "
+                           f"ichidan : + られる (見られる), する → される, 来る → 来られる.",
+            "explanation_en": f"{d['rule_en']}{_rest_en(answer, passive)} Passive: the subject undergoes the action, and "
+                              f"the one doing it takes に (先生に褒められた: I was praised by the teacher). Godan: -a + れる "
+                              f"(盗まれる), ichidan: + られる (見られる), する → される, 来る → 来られる."}
+
+
+def _te_aux_notes(tokens: list, a: int, b: int, aux: str) -> dict:
+    verb = tokens[a]
+    conj = verb[6] if len(verb) > 6 else ""
+    te = verb[0] + tokens[a + 1][0]
+    d = conjugate.describe(verb[4], "te", te, conj)
+    if not d:
+        return {}
+    answer, kana = "".join(t[0] for t in tokens[a:b]), _kana(tokens, a, b)
+    tail = "".join(t[0] for t in tokens[a + 2:b])
+    if aux == "いる":   # spoken 〜てる accepted: 住んでる, 住んでます
+        short = te + tail[1:] if tail.startswith("い") else ""
+        return {"answers": _answers(answer, kana, short),
+                "hint": d["hint"] + " Puis いる.", "hint_en": d["hint_en"] + " Then いる.",
+                "explanation": f"{d['rule']} + {tail} = {answer}. 〜ている : une action en cours (食べている : il est en "
+                               f"train de manger), un état qui dure après un changement (結婚している : il est marié, "
+                               f"知っている : je sais, 住んでいる : j'habite), ou une habitude (毎朝走っている).",
+                "explanation_en": f"{d['rule_en']} + {tail} = {answer}. 〜ている: an action going on (食べている: he is "
+                                  f"eating), a state lasting after a change (結婚している: he is married, 知っている: I "
+                                  f"know, 住んでいる: I live), or a habit (毎朝走っている)."}
+    rest = tail[2:]                                  # しまっ + た → っ + た
+    short = te[:-1] + ("ちゃ" if te.endswith("て") else "じゃ") + rest
+    return {"answers": _answers(answer, kana, short),
+            "hint": d["hint"] + " Puis しまう.", "hint_en": d["hint_en"] + " Then しまう.",
+            "explanation": f"{d['rule']} + {tail} = {answer}. 〜てしまう : l'action est faite complètement (全部食べてしまった : "
+                           f"j'ai tout mangé), ou c'est un accident, un regret (財布をなくしてしまった : j'ai perdu mon "
+                           f"portefeuille, zut). À l'oral : {short}.",
+            "explanation_en": f"{d['rule_en']} + {tail} = {answer}. 〜てしまう: the action is done completely (全部食べて"
+                              f"しまった: I ate it all), or it is an accident, a regret (財布をなくしてしまった: I lost my "
+                              f"wallet, sadly). Spoken: {short}."}
+
+
+def _become_notes(tokens: list, a: int, b: int) -> dict:
+    found = become_span(tokens, a)
+    if not found or found[0] != b:
+        return {}
+    _, lemma, verb = found
+    answer, kana = "".join(t[0] for t in tokens[a:b]), _kana(tokens, a, b)
+    na = _adjective(tokens[a]) == "na"
+    adv = lemma + "に" if na else ("よく" if lemma == "いい" else lemma[:-1] + "く")
+    neg = "なく" in answer[len(adv):len(adv) + 2]
+    if not na and not answer.startswith(adv) and lemma != "いい":
+        return {}
+    meaning = "devenir" if verb == "なる" else "rendre, faire en sorte que"
+    meaning_en = "become" if verb == "なる" else "make (something) …"
+    extra = (f" Ici {lemma[:-1]}くない → {lemma[:-1]}くなく + なる = « ne plus être {lemma} »." if neg else "")
+    extra_en = (f" Here {lemma[:-1]}くない → {lemma[:-1]}くなく + なる = « no longer {lemma} »." if neg else "")
+    return {"cue": lemma, "cue_kind": "become", "cue_reading": "", "answers": _answers(answer, kana),
+            "hint": "Ça devient comme ça tout seul (なる), ou quelqu'un le rend comme ça (する) ? Adjectif en い : く, en な : に.",
+            "hint_en": "Does it become like that by itself (なる), or does someone make it so (する)? い adjective: く, な adjective: に.",
+            "explanation": f"{lemma} → {adv} + {verb} ({meaning}) = {answer}.{extra} Adjectif en い : い → く (高くなる, "
+                           f"高くする) ; en な : + に (きれいになる, 大切にする). なる = ça change tout seul, "
+                           f"する = quelqu'un le fait changer.",
+            "explanation_en": f"{lemma} → {adv} + {verb} ({meaning_en}) = {answer}.{extra_en} い adjective: い → く "
+                              f"(高くなる, 高くする); な adjective: + に (きれいになる, 大切にする). なる = it changes by "
+                              f"itself, する = someone makes it change."}
+
+
+BLANKS.update({"passive": passive_blanks, "te-iru": te_iru_blanks, "shimau": shimau_blanks, "become": become_blanks})
+_BLOC3_NOTES = {"passive": _passive_notes, "become": _become_notes,
+                "te-iru": lambda t, a, b: _te_aux_notes(t, a, b, "いる"),
+                "shimau": lambda t, a, b: _te_aux_notes(t, a, b, "しまう")}
+_notes_bloc2 = notes
+
+
+def notes(form: str, tokens: list, span: tuple) -> dict:   # noqa: F811  (bloc 3 forms, then the others)
+    if form in _BLOC3_NOTES:
+        return _BLOC3_NOTES[form](tokens, span[0], span[1])
+    return _notes_bloc2(form, tokens, span)
+
+
+NOTES = set(BLANKS) | {"shika-dake", "deadline"}
