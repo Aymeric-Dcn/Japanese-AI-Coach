@@ -156,6 +156,26 @@ class Patterns(unittest.TestCase):
         t, span = self.blank("give", "moratta")                   # 時計を修理してもらった
         self.assertEqual(clauses.notes("give", t, span)["answers"], ["もらった"])
 
+    def test_te_iru_shimau(self):
+        t, span = self.blank("te-iru", "te_iru")                  # マンションに住んでいる
+        self.assertEqual(clauses.notes("te-iru", t, span)["answers"], ["住んでいる", "すんでいる", "住んでる"])
+        t, span = self.blank("shimau", "shimau")                  # 財布をなくしてしまった
+        self.assertIn("なくしちゃった", clauses.notes("shimau", t, span)["answers"])
+
+    def test_passive(self):
+        t, span = self.blank("passive", "passive")                # 蜂に刺された
+        n = clauses.notes("passive", t, span)
+        self.assertEqual(n["answers"], ["刺された", "さされた"])
+        self.assertIn("刺す → 刺さ + れる", n["explanation"])
+        self.assertEqual(clauses.BLANKS["passive"](S["potential"]["tokens"]), [])   # 答えられなかった: potential
+
+    def test_become(self):
+        t, span = self.blank("become", "become_i")                # 顔は青くなった
+        n = clauses.notes("become", t, span)
+        self.assertEqual((n["cue"], n["answers"][0]), ("青い", "青くなった"))
+        t, span = self.blank("become", "become_na")               # 静かにする
+        self.assertEqual(clauses.notes("become", t, span)["answers"][0], "静かにする")
+
 
 class WordOrder(unittest.TestCase):
     def test_tiles(self):
