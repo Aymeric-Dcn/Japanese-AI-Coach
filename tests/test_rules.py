@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coach import words  # noqa: E402
+from coach.exercises import make_exercises
 from coach.exercises import clauses, conjugate, patterns, word_order  # noqa: E402
 
 S = json.loads((Path(__file__).parent / "sentences.json").read_text(encoding="utf-8"))
@@ -120,6 +121,40 @@ class Patterns(unittest.TestCase):
         t, span = self.blank("mimetic", "mimetic_kata")           # ペラペラ: katakana, hiragana accepted
         self.assertEqual(clauses.notes("mimetic", t, span)["answers"], ["ペラペラ", "ぺらぺら"])
         self.assertEqual(clauses.BLANKS["mimetic"](S["hot"]["tokens"]), [])   # ホット = hot
+
+    def test_mama(self):
+        t, span = self.blank("mama", "mama")                      # 目を閉じたままベンチに座っていた
+        n = clauses.notes("mama", t, span)
+        self.assertEqual("".join(x[0] for x in t[span[0]:span[1]]), "閉じた")
+        self.assertIn("まま", n["explanation"])
+
+    def test_without(self):
+        t, span = self.blank("without", "naide")                  # 歯を磨かないで寝てしまった
+        self.assertEqual(clauses.notes("without", t, span)["answers"],
+                         ["磨かないで", "みがかないで", "磨かずに", "みがかずに"])
+        t, span = self.blank("without", "zuni")                   # お金を払わずに
+        self.assertIn("払わないで", clauses.notes("without", t, span)["answers"])
+        t, span = self.blank("without", "suru_zuni")              # 相談せずに: する → しないで
+        self.assertEqual(clauses.notes("without", t, span)["answers"], ["せずに", "しないで"])
+        self.assertEqual(clauses.BLANKS["without"](S["naide_kudasai"]["tokens"]), [])   # 〜ないでよ: « don't »
+
+    def test_made_madeni(self):
+        both = {"まで", "までに"}
+        t = S["made"]["tokens"]                                   # 三時までここにいます
+        spans = make_exercises.particle_blanks(t, both, "", False)
+        self.assertEqual(["".join(x[0] for x in t[a:b]) for a, b in spans], ["まで"])
+        t = S["madeni"]["tokens"]                                 # 六時までに戻る
+        spans = make_exercises.particle_blanks(t, both, "", False)
+        self.assertEqual(["".join(x[0] for x in t[a:b]) for a, b in spans], ["までに"])
+        self.assertIn("d'ici", clauses.notes("deadline", t, spans[0])["explanation"])
+
+    def test_give_receive(self):
+        t, span = self.blank("give", "kureta")                    # 泳ぎ方を教えてくれた
+        n = clauses.notes("give", t, span)
+        self.assertEqual(n["answers"], ["くれた"])
+        self.assertEqual(n["allowed_answers"], ["くれた", "もらった", "あげた"])
+        t, span = self.blank("give", "moratta")                   # 時計を修理してもらった
+        self.assertEqual(clauses.notes("give", t, span)["answers"], ["もらった"])
 
 
 class WordOrder(unittest.TestCase):
