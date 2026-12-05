@@ -200,7 +200,7 @@ function showExercise() {
     const cue = ex.cue_reading
       ? `<ruby class="cue" title="${esc(t("cue_tap"))}">${esc(ex.cue)}<rt>${esc(ex.cue_reading)}</rt></ruby>` : esc(ex.cue);
     const label = ex.cue_kind === "adjective" ? "adjective_to_conjugate" : ex.cue_kind === "adverb" ? "adjective_to_adverb"
-      : "verb_to_conjugate";
+      : ex.cue_kind === "become" ? "adjective_become" : "verb_to_conjugate";
     $("exo-choices").innerHTML = `${t(label)}<span class="ans" lang="ja">${cue}</span>` +
       ` <span class="muted small">· ${t("kana_ok")}</span>`;
     const ruby = $("exo-choices").querySelector("ruby.cue");

@@ -33,7 +33,7 @@ const I18N = {
     // exercise
     badge_retry: "À refaire", badge_review: "Révision", badge_new: "Nouveau",
     verb_to_conjugate: "Verbe à conjuguer : ", adjective_to_conjugate: "Adjectif à conjuguer : ",
-    adjective_to_adverb: "Adjectif à mettre en adverbe : ", kana_ok: "réponse en kanji ou en kana",
+    adjective_to_adverb: "Adjectif à mettre en adverbe : ", adjective_become: "Adjectif + なる / する : ", kana_ok: "réponse en kanji ou en kana",
     cue_tap: "Lecture masquée : touche le verbe pour l'afficher",
     show_translation_btn: "Voir la traduction", always_translation: "Toujours afficher la traduction (sinon : essaie d'abord de comprendre la phrase)",
     wc_loading: "Recherche…", wc_close: "Fermer", wc_common: "courant", wc_deck_known: "dans ton deck · su",
@@ -205,7 +205,7 @@ const I18N = {
     all_done: "Nothing left for today: well done!", start_error: "Could not start the session: {e}",
     badge_retry: "Again", badge_review: "Review", badge_new: "New",
     verb_to_conjugate: "Verb to conjugate: ", adjective_to_conjugate: "Adjective to conjugate: ",
-    adjective_to_adverb: "Adjective to turn into an adverb: ", kana_ok: "answer in kanji or kana",
+    adjective_to_adverb: "Adjective to turn into an adverb: ", adjective_become: "Adjective + なる / する: ", kana_ok: "answer in kanji or kana",
     cue_tap: "Reading hidden: tap the verb to show it",
     show_translation_btn: "Show the translation", always_translation: "Always show the translation (otherwise: try to understand the sentence first)",
     wc_loading: "Looking up…", wc_close: "Close", wc_common: "common", wc_deck_known: "in your deck · known",
