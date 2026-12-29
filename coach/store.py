@@ -70,6 +70,20 @@ CREATE TABLE IF NOT EXISTS rejected (
     reason TEXT NOT NULL,
     created TEXT NOT NULL
 );
+-- For the sync between two copies of the app (coach/sync.py): what cannot be read from the tables above.
+CREATE TABLE IF NOT EXISTS review_tombstones (   -- answers undone here, so the other copy undoes them too
+    source_key TEXT NOT NULL,
+    reviewed_at TEXT NOT NULL,
+    deleted_at TEXT NOT NULL,
+    PRIMARY KEY (source_key, reviewed_at)
+);
+CREATE TABLE IF NOT EXISTS schedule_actions (    -- « review today », suspend, unsuspend, by hand
+    source_key TEXT NOT NULL,
+    action TEXT NOT NULL,
+    day TEXT NOT NULL,
+    at TEXT NOT NULL,
+    PRIMARY KEY (source_key, at, action)
+);
 CREATE INDEX IF NOT EXISTS idx_reviews_day ON reviews(day);
 CREATE INDEX IF NOT EXISTS idx_schedule_due ON schedule(due);
 """
@@ -113,6 +127,11 @@ def today() -> datetime.date:
 # Exercise reserve
 # ---------------------------------------------------------------------------
 
+def now() -> str:
+    """Local date-time to the second: when an answer was given (also the answer's identity in a sync)."""
+    return datetime.datetime.now().isoformat(timespec="seconds")
+
+
 def existing_keys(db) -> set:
     """Keys of the exercises in the reserve, plus the rejected ones (so they are not generated again)."""
     keys = {r[0] for r in db.execute("SELECT source_key FROM exercises WHERE source_key IS NOT NULL")}
@@ -127,7 +146,7 @@ def retire(db, exercise_id: int, reason: str) -> bool:
         return False
     if row[0]:
         db.execute("INSERT OR REPLACE INTO rejected (source_key, reason, created) VALUES (?, ?, ?)",
-                   (row[0], reason, datetime.datetime.now().isoformat(timespec="seconds")))
+                   (row[0], reason, now()))
     db.execute("DELETE FROM schedule WHERE exercise_id = ?", (exercise_id,))
     db.execute("DELETE FROM exercises WHERE id = ?", (exercise_id,))
     db.commit()
@@ -293,7 +312,7 @@ def topic_states(db, skip_empty: bool = False) -> list:
 def set_topic_known(db, title: str, known: bool) -> None:
     db.execute("""INSERT INTO topic_flags (topic, known, updated) VALUES (?, ?, ?)
                   ON CONFLICT(topic) DO UPDATE SET known = excluded.known, updated = excluded.updated""",
-               (title, int(known), datetime.datetime.now().isoformat(timespec="seconds")))
+               (title, int(known), now()))
     db.commit()
 
 
@@ -305,7 +324,7 @@ def record_answer(db, exercise_id: int, correct: bool, answer: str = "", day: da
     row = db.execute("SELECT due, interval, streak, lapses FROM schedule WHERE exercise_id = ?", (exercise_id,)).fetchone()
     prev = json.dumps(dict(row)) if row else None
     db.execute("INSERT INTO reviews (exercise_id, reviewed_at, day, correct, answer, prev) VALUES (?, ?, ?, ?, ?, ?)",
-               (exercise_id, datetime.datetime.now().isoformat(timespec="seconds"), day.isoformat(),
+               (exercise_id, now(), day.isoformat(),
                 int(bool(correct)), answer, prev))
     interval, streak, lapses = (row["interval"], row["streak"], row["lapses"]) if row else (0, 0, 0)
     interval, streak, lapses = srs.next_state(interval, streak, lapses, bool(correct))
@@ -318,13 +337,21 @@ def record_answer(db, exercise_id: int, correct: bool, answer: str = "", day: da
     return {"due": due, "interval": interval, "streak": streak, "lapses": lapses}
 
 
+def key_of(db, exercise_id: int) -> str:
+    row = db.execute("SELECT source_key FROM exercises WHERE id = ?", (exercise_id,)).fetchone()
+    return row[0] if row and row[0] else ""
+
+
 def undo_answer(db, exercise_id: int) -> bool:
     """Cancels the last answer to an exercise (misclick, typo): the answer is deleted and the review
     schedule goes back to what it was before. Returns False if there is nothing to undo."""
-    row = db.execute("SELECT id, prev FROM reviews WHERE exercise_id = ? ORDER BY id DESC LIMIT 1",
+    row = db.execute("SELECT id, prev, reviewed_at FROM reviews WHERE exercise_id = ? ORDER BY id DESC LIMIT 1",
                      (exercise_id,)).fetchone()
     if not row:
         return False
+    key = key_of(db, exercise_id)
+    if key:   # the other copy of the app deletes it too at the next sync
+        db.execute("INSERT OR IGNORE INTO review_tombstones VALUES (?, ?, ?)", (key, row["reviewed_at"], now()))
     db.execute("DELETE FROM reviews WHERE id = ?", (row["id"],))
     if row["prev"]:
         p = json.loads(row["prev"])
@@ -389,6 +416,9 @@ def review_action(db, ids: list, action: str, day: datetime.date = None) -> int:
             continue
         else:
             raise KeyError(action)
+        key = key_of(db, i)
+        if key:   # replayed by the other copy of the app at the next sync
+            db.execute("INSERT OR IGNORE INTO schedule_actions VALUES (?, ?, ?, ?)", (key, action, d, now()))
         done += 1
     db.commit()
     return done
@@ -465,7 +495,7 @@ def save_exam(db, level: str, answers: list, seconds: int) -> dict:
     score = sum(v[0] for v in detail.values())
     total = sum(v[1] for v in detail.values())
     db.execute("INSERT INTO exams (taken_at, level, score, total, seconds, detail) VALUES (?, ?, ?, ?, ?, ?)",
-               (datetime.datetime.now().isoformat(timespec="seconds"), level, score, total, int(seconds),
+               (now(), level, score, total, int(seconds),
                 json.dumps(detail)))
     db.commit()
     return {"score": score, "total": total, "detail": detail}
@@ -482,7 +512,7 @@ def exams(db, limit: int = 20) -> list:
 
 def add_message(db, conversation: str, role: str, content: str) -> None:
     db.execute("INSERT INTO messages (conversation, role, content, created) VALUES (?, ?, ?, ?)",
-               (conversation, role, content, datetime.datetime.now().isoformat(timespec="seconds")))
+               (conversation, role, content, now()))
     db.commit()
 
 
