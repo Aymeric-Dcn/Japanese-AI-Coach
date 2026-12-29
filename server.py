@@ -682,7 +682,11 @@ def ankiweb_job(creds=None) -> None:
     if ANKIWEB["running"]:
         return
     ANKIWEB.update(log=[], running=True)
-    log = ANKIWEB["log"].append
+
+    def log(message):   # shown in the Progress tab and in the journal
+        ANKIWEB["log"].append(message)
+        print(message, flush=True)
+
     try:
         if creds:
             ankiweb.login(*creds, log=log)
