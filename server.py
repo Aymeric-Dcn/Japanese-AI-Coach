@@ -141,7 +141,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(update_status())
             if url.path == "/api/ankiweb":
                 from coach.anki import ankiweb
-                return self.send_json(dict(ankiweb.status(), running=ANKIWEB["running"], job=ANKIWEB["log"][-3:]))
+                from coach.anki import anki_db
+                return self.send_json(dict(ankiweb.status(), running=ANKIWEB["running"], job=ANKIWEB["log"][-3:],
+                                           local=bool(anki_db.find_collections())))
             if url.path == "/api/sync":
                 from coach import sync
                 return self.send_json({"peers": sync.status(load_settings().get("sync_peers") or []),

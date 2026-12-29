@@ -1403,6 +1403,9 @@ $("btn-setup-go").addEventListener("click", async () => {
 async function loadAnkiWeb() {
   try {
     const a = await api("/api/ankiweb");
+    // only on a server: hidden on a computer with Anki (read directly) or without Anki's engine (the downloaded app)
+    $("ankiweb-card").hidden = !a.connected && (a.local || !a.available);
+    if ($("ankiweb-card").hidden) return;
     $("ankiweb-login").hidden = !a.available || a.connected;
     $("ankiweb-connected").hidden = !a.connected;
     const when = d => d.replace("T", " ").slice(0, 16);

@@ -82,7 +82,7 @@ pip3 install --user --break-system-packages anki     # Anki's engine (~40 MB, x8
 sudo systemctl restart japanese-coach
 ```
 
-Then **Progress** → **AnkiWeb**: your AnkiWeb e-mail and password → Sign in. The password is sent once to AnkiWeb for a
+Then **Progress** → **AnkiWeb** (the card only shows where Anki's engine is installed and Anki itself is not, so never in the downloaded app on a computer): your AnkiWeb e-mail and password → Sign in. The password is sent once to AnkiWeb for a
 sync key, kept in `data/ankiweb.json` (the password is not kept). The first download takes a few minutes, then the
 known words appear. After that, the daily maintenance fetches the changes before the Anki sync (« Sync my Anki deck
 automatically » must stay ticked). Sign out deletes the key and the downloaded copy (`data/anki/`).

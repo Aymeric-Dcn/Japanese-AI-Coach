@@ -84,7 +84,7 @@ pip3 install --user --break-system-packages anki     # le moteur d'Anki (~40 Mo,
 sudo systemctl restart japanese-coach
 ```
 
-Puis **Progrès** → **AnkiWeb** : ton e-mail et ton mot de passe AnkiWeb → Se connecter. Le mot de passe est envoyé une
+Puis **Progrès** → **AnkiWeb** (la carte n'apparaît que là où le moteur d'Anki est installé et Anki lui-même ne l'est pas, donc jamais dans l'app téléchargée sur un ordinateur) : ton e-mail et ton mot de passe AnkiWeb → Se connecter. Le mot de passe est envoyé une
 fois à AnkiWeb contre une clé de synchro, gardée dans `data/ankiweb.json` (le mot de passe n'est pas gardé). Le premier
 téléchargement prend quelques minutes, puis les mots connus apparaissent. Ensuite, la maintenance du jour récupère les
 changements avant la synchro Anki (« Synchroniser mon deck Anki automatiquement » doit rester cochée). Se déconnecter
