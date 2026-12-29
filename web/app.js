@@ -917,6 +917,7 @@ $("btn-drop-context").addEventListener("click", () => setChatContext(null));
 async function loadProgress() {
   loadSync();
   loadAnkiWeb();
+  loadPages();
   try {
     const s = await api("/api/stats");
     renderSummary(s);
@@ -1396,6 +1397,45 @@ $("btn-setup-go").addEventListener("click", async () => {
     loadStatus();
     loadUpdate();
   } catch (e) { toast(e.message); }
+});
+
+// ---------------- your own revision sheets (coach/pages.py) ----------------
+
+async function loadPages() {
+  try {
+    const {pages} = await api("/api/pages");
+    const list = $("pages-list");
+    list.innerHTML = "";
+    if (!pages.length) {
+      list.innerHTML = `<li class="muted small">${t("pages_none")}</li>`;
+      return;
+    }
+    for (const p of pages) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `/pages/${p.name}`;
+      a.textContent = p.title;
+      const del = document.createElement("button");
+      del.className = "ghost small";
+      del.textContent = t("pages_delete");
+      del.addEventListener("click", async () => {
+        if (!confirm(t("pages_confirm", {t: p.title}))) return;
+        try { await api(`/api/pages/${p.name}/delete`, {}); loadPages(); } catch (e) { toast(e.message); }
+      });
+      li.append(a, del);
+      list.append(li);
+    }
+  } catch (e) { /* optional */ }
+}
+$("pages-file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const page = await api("/api/pages/add", {filename: file.name, html: await file.text()});
+    toast(t("pages_added", {t: page.title}));
+    loadPages();
+  } catch (err) { toast(err.message); }
 });
 
 // ---------------- AnkiWeb, for a server without Anki (coach/anki/ankiweb.py) ----------------

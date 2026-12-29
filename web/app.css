@@ -300,3 +300,10 @@ label.stack { display: flex; flex-direction: column; gap: 4px; max-width: 420px;
 }
 
 #sync-peers { flex: 1; min-width: 14em; }
+
+/* my sheets (coach/pages.py) */
+.pages-list { list-style: none; padding: 0; margin: 0 0 10px; }
+.pages-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.pages-list li:last-child { border-bottom: 0; }
+.pages-list a { flex: 1; font-weight: 600; color: var(--accent, inherit); }
+.button-like { display: inline-block; cursor: pointer; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }

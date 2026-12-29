@@ -304,6 +304,15 @@
   <!-- ============ PROGRESS ============ -->
   <section id="tab-progress" class="panel">
     <div class="grid" id="stat-cards"></div>
+    <div class="card" id="pages-card">
+      <h3 data-i18n="pages_card">Mes fiches</h3>
+      <p class="muted small" data-i18n="pages_note">Tes fiches de révision en HTML (cours, phrases à trous, planning…). Elles restent sur cette app et pas ailleurs, et ce que tu y coches est gardé ici, donc pareil sur le téléphone et le PC.</p>
+      <ul class="pages-list" id="pages-list"></ul>
+      <div class="controls left">
+        <label class="ghost button-like" for="pages-file"><span data-i18n="pages_add">Ajouter une fiche (.html)</span></label>
+        <input type="file" id="pages-file" accept=".html,.htm,text/html" hidden>
+      </div>
+    </div>
     <div class="card">
       <h3 data-i18n="programme">Programme</h3>
       <p class="muted small" data-i18n="programme_note">Les nouveaux exercices du jour viennent des thèmes « en cours ». Un thème est validé à
