@@ -17,7 +17,7 @@ du prof, les exercices signalés. Le planning des révisions n'est pas copié : 
 réponses de l'autre côté, il est recalculé à partir de toutes ses réponses dans l'ordre, donc les deux copies
 finissent avec le même planning, même si tu as révisé des deux côtés pendant une coupure.
 
-Les réglages (`data/settings.json`, clés API) et ton deck Anki (`known.json`, `lexicon.db`…) ne sont pas échangés.
+Les réglages (`data/settings.json`, clés API) et ton deck Anki (`known.json`, `lexicon.db`…) ne sont pas échangés : sur un serveur, Anki vient d'AnkiWeb (voir plus bas).
 
 ## 1. Installer l'app sur le PC Linux
 
@@ -72,6 +72,27 @@ Plus besoin de `bank_sync.py send-texts` vers le Pi : la synchro transmet aussi 
 Si le PC ne répond plus, ouvre l'adresse du Pi (installe-la aussi en app sur le téléphone, comme la première). Tu y
 retrouves ta progression de la dernière synchro. Quand le PC revient, les réponses données sur le Pi lui sont envoyées
 dans les 10 minutes, et inversement.
+
+## Anki sur un serveur (AnkiWeb)
+
+Un serveur n'a ni Anki ni fichier de collection : l'app télécharge donc ta collection depuis AnkiWeb elle-même, avec le
+moteur d'Anki (sans fenêtre). Anki sur ton PC et ton téléphone continuent de se synchroniser avec AnkiWeb comme
+d'habitude ; le serveur ne fait que lire, il ne modifie jamais une carte.
+
+```sh
+pip3 install --user --break-system-packages anki     # le moteur d'Anki (~40 Mo, x86_64 et Pi 5 seulement)
+sudo systemctl restart japanese-coach
+```
+
+Puis **Progrès** → **AnkiWeb** : ton e-mail et ton mot de passe AnkiWeb → Se connecter. Le mot de passe est envoyé une
+fois à AnkiWeb contre une clé de synchro, gardée dans `data/ankiweb.json` (le mot de passe n'est pas gardé). Le premier
+téléchargement prend quelques minutes, puis les mots connus apparaissent. Ensuite, la maintenance du jour récupère les
+changements avant la synchro Anki (« Synchroniser mon deck Anki automatiquement » doit rester cochée). Se déconnecter
+efface la clé et la copie téléchargée (`data/anki/`).
+
+À faire sur chaque copie qui doit connaître tes mots (le Pi 1 ne peut pas : pas de moteur Anki pour son processeur ; il
+garde les mots connus qu'il a déjà). Si AnkiWeb n'a pas encore de collection, synchronise d'abord Anki sur ton PC :
+l'app n'envoie jamais rien.
 
 ## Bon à savoir
 

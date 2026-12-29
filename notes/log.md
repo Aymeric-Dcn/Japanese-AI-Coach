@@ -355,3 +355,11 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
 - `deploy/install-linux.sh` (install-pi.sh kept as a shortcut) also installs the nightly `git pull` timer (4:30, restart only if something changed).
 - Tests: 7 sync tests on two temporary databases (answers on both sides → same schedule, undo, suspend, topic flag, rejected, batches, idempotence). End to end: two servers on two ports, answer + undo on each side, sync from either side, same reviews and schedule.
 - Docs: `docs/two-copies.md` (+ fr).
+
+## 2026-12-29 — Anki on a server, from AnkiWeb
+
+- The Linux PC has no Anki. Option chosen: the app downloads the collection from AnkiWeb with the `anki` package (Anki's engine, pip), read-only.
+- `coach/anki/ankiweb.py`: `login(email, password)` gets a sync key (`sync_login`, hkey + endpoint kept in `data/ankiweb.json`, never the password), `download()` runs `sync_collection` and a full download when AnkiWeb asks for one (`close_for_full_sync` → `full_upload_or_download(upload=False)` → `reopen`), refuses an upload, keeps `new_endpoint`, then points `data/anki.json` to `data/anki/collection.anki2`. `logout()` deletes the key and the copy.
+- Server: `GET /api/ankiweb`, `POST /api/ankiweb/login | sync | logout` (in a thread, then `anki_sync.sync`); the daily maintenance downloads before the Anki sync when connected. Progress tab: « AnkiWeb » card (sign in / sync now / sign out, or the pip line when the package is missing).
+- Tests: 4 with a stand-in `anki` package (key kept and not the password, full download the first time, changes only after, upload refused, sign out). Checked against the real package (26.11): AnkiWeb is out of reach from the build machine, so the error path only; the real sign-in is to try on the PC.
+- Docs: « Anki on a server » in `docs/two-copies.md` (+ fr).

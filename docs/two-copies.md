@@ -16,7 +16,7 @@ undone answers, « review today » / suspend, « I already know this », JLPT ex
 The review schedule is not copied: for every exercise that got answers from the other side, it is computed again from
 all its answers in order, so both copies end with the same schedule, even if you practised on both during an outage.
 
-Settings (`data/settings.json`, API keys) and your Anki deck (`known.json`, `lexicon.db`…) are not exchanged.
+Settings (`data/settings.json`, API keys) and your Anki deck (`known.json`, `lexicon.db`…) are not exchanged: on a server, Anki comes from AnkiWeb (see below).
 
 ## 1. Install the app on the Linux PC
 
@@ -70,6 +70,25 @@ restarted. The line under the buttons says when the last sync happened, or that 
 If the PC does not answer, open the Pi's address (install it as an app on the phone too, like the first one). Your
 progress of the last sync is there. When the PC is back, the answers given on the Pi reach it within 10 minutes, and
 the other way round.
+
+## Anki on a server (AnkiWeb)
+
+A server has no Anki and no collection file, so the app downloads your collection from AnkiWeb itself, with Anki's own
+engine (no window). Anki on your PC and phone keep syncing with AnkiWeb as usual; the server only reads, never changes
+a card.
+
+```sh
+pip3 install --user --break-system-packages anki     # Anki's engine (~40 MB, x86_64 and Pi 5 only)
+sudo systemctl restart japanese-coach
+```
+
+Then **Progress** → **AnkiWeb**: your AnkiWeb e-mail and password → Sign in. The password is sent once to AnkiWeb for a
+sync key, kept in `data/ankiweb.json` (the password is not kept). The first download takes a few minutes, then the
+known words appear. After that, the daily maintenance fetches the changes before the Anki sync (« Sync my Anki deck
+automatically » must stay ticked). Sign out deletes the key and the downloaded copy (`data/anki/`).
+
+Do it on each copy that should know your words (the Pi 1 cannot: no Anki engine for its processor; it keeps the known
+words it already has). If AnkiWeb has no collection yet, sync Anki on your PC first: the app never uploads.
 
 ## Good to know
 

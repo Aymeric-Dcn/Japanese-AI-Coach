@@ -91,7 +91,7 @@ coach/                   the app's core
   updater.py             updates of the Windows app from GitHub releases
   exercises/             generation by rules: make_exercises.py, conjugate.py, clauses.py, patterns.py,
                          word_order.py, jlpt_questions.py, fill_reserve.py, sheet.py
-  anki/                  anki_sync.py, anki_db.py: your Anki collection
+  anki/                  anki_sync.py, anki_db.py: your Anki collection; ankiweb.py: from AnkiWeb (a server)
 tools/                   commands run by hand: build_bank, anki_sync, jlpt_questions, jlpt_data,
                          build_exe, install_autostart, evaluate, compare_models, generate_sheet…
 tests/                   python -m unittest discover tests (+ eval/: cases for evaluate.py)
