@@ -16,6 +16,7 @@ API (JSON):
     GET  /api/topics                   programme topics with their state (passed / current / locked)
     POST /api/topic_known              {title, known} « Je maîtrise déjà »
     POST /api/fill  |  GET /api/fill   top up the reserve in the background / follow its progress
+    GET /api/ankiweb, POST /api/ankiweb/login | sync | logout   your Anki collection from AnkiWeb (a server)
     POST /api/sync/export | import      another copy of the app (coach/sync.py); POST /api/sync/now, GET /api/sync
     POST /api/complete                 words / readings / translations sent by bank_sync.py send-texts
     GET  /api/word?w=食べる             word card: Jisho (cached) + kanji + your deck
@@ -138,6 +139,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(bank_status())
             if url.path == "/api/update":
                 return self.send_json(update_status())
+            if url.path == "/api/ankiweb":
+                from coach.anki import ankiweb
+                return self.send_json(dict(ankiweb.status(), running=ANKIWEB["running"], job=ANKIWEB["log"][-3:]))
             if url.path == "/api/sync":
                 from coach import sync
                 return self.send_json({"peers": sync.status(load_settings().get("sync_peers") or []),
@@ -201,6 +205,19 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"counts": sync.merge(db, data.get("snapshot") or {})})
                 finally:
                     db.close()
+            if url.path in ("/api/ankiweb/login", "/api/ankiweb/sync"):   # a server without Anki: AnkiWeb
+                from coach.anki import ankiweb
+                if not ankiweb.available():
+                    return self.send_json({"error": "pip install anki"}, 400)
+                creds = (data.get("username", ""), data.get("password", "")) if url.path.endswith("login") else None
+                if creds and not all(creds):
+                    return self.send_json({"error": "email and password"}, 400)
+                threading.Thread(target=ankiweb_job, args=(creds,), daemon=True).start()
+                return self.send_json({"ok": True})
+            if url.path == "/api/ankiweb/logout":
+                from coach.anki import ankiweb
+                ankiweb.logout()
+                return self.send_json({"ok": True})
             if url.path == "/api/sync/now":
                 threading.Thread(target=sync_peers, daemon=True).start()
                 return self.send_json({"ok": True})
@@ -611,7 +628,9 @@ def start_maintenance() -> dict:
             else:
                 log(tr("Synchronisation Anki…", "Syncing Anki…"))
                 try:
-                    from coach.anki import anki_sync
+                    from coach.anki import anki_sync, ankiweb
+                    if ankiweb.connected() and ankiweb.available():   # a server without Anki: from AnkiWeb first
+                        ankiweb.download(log=log)
                     anki_sync.sync(log=log)
                 except Exception as e:
                     log(f"! Anki : {e}")
@@ -651,6 +670,29 @@ def start_maintenance() -> dict:
                        "Ollama is not answering: reserve not filled (use « Fill the reserve » later)."))
         return added
     return run_job(tr("Maintenance au démarrage", "Startup maintenance"), work)
+
+
+ANKIWEB = {"log": [], "running": False}
+
+
+def ankiweb_job(creds=None) -> None:
+    """Connect to AnkiWeb (creds = (email, password), the password is not kept) or fetch the changes, then
+    run the app's Anki sync on the downloaded collection."""
+    from coach.anki import anki_sync, ankiweb
+    if ANKIWEB["running"]:
+        return
+    ANKIWEB.update(log=[], running=True)
+    log = ANKIWEB["log"].append
+    try:
+        if creds:
+            ankiweb.login(*creds, log=log)
+        else:
+            ankiweb.download(log=log)
+        anki_sync.sync(log=log)
+    except Exception as e:
+        log(f"! {type(e).__name__}: {e}"[:300])
+    finally:
+        ANKIWEB["running"] = False
 
 
 SYNC = {"running": False}
