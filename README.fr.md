@@ -71,6 +71,8 @@ Pour taper en japonais : Paramètres → Heure et langue → Langue et région �
 
 **[Sur ton téléphone, avec un Raspberry Pi](docs/raspberry-pi.fr.md)** : une seule progression pour le téléphone et le PC, via Tailscale (optionnel).
 
+**[Deux copies synchronisées](docs/two-copies.fr.md)** (un PC Linux et un Raspberry Pi, par exemple) : chacune marche seule quand l'autre est éteinte, et elles s'échangent réponses, révisions et exercices toutes les 10 minutes.
+
 ## Organisation du projet
 
 ```
@@ -82,6 +84,7 @@ coach/                   le cœur de l'app
   curriculum.py          le programme : 38 thèmes N5 → N4, règles de progression, notes de grammaire
   review.py              contrôle qualité : revalidate, export, reject, import, approve
   bank_sync.py           banque partagée : pull, contribute, import-inbox, publish, send-texts
+  sync.py                synchro entre deux copies de l'app (réponses, révisions, exercices)
   tutor.py, knowledge.py, llm.py   le prof, ses références, Ollama / modèles en ligne
   lexicon.py, dictionary.py, words.py   listes de mots, fiches de mots (Jisho + kanji), mots d'une phrase
   build_bank.py          Tatoeba → SudachiPy → data/bank.db
@@ -95,7 +98,7 @@ tests/                   python -m unittest discover tests (+ eval/ : cas pour e
 .github/workflows/       tests à chaque push ; release : tag v* → .exe construit sous Windows → release GitHub
 docs/releases/           notes de version, un fichier par version (titre, anglais, français)
 resources/               kanji_info.json (KANJIDIC)
-deploy/                  service Raspberry Pi (install-pi.sh)
+deploy/                  service Linux / Raspberry Pi avec mise à jour la nuit (install-linux.sh)
 notes/log.md             journal des tests : modèles, prompts, ce qui a raté et comment c'est corrigé
 ```
 

@@ -66,8 +66,11 @@ scp data\coach.db data\settings.json data\known.json data\lexicon.db data\gramma
 ## 4. Le lancer comme service
 
 ```sh
-sh deploy/install-pi.sh
+sh deploy/install-linux.sh
 ```
+
+Chaque nuit à 4 h 30, il récupère aussi la nouvelle version sur GitHub (`git pull`) et ne redémarre l'app que si
+quelque chose a changé (`AUTO_UPDATE=0` devant la commande pour s'en passer).
 
 L'app démarre maintenant avec le Pi et redémarre toute seule si elle s'arrête. Commandes utiles :
 

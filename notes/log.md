@@ -345,3 +345,13 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
   - `shimau` (N4): verb + て + しまう + endings; 〜ちゃう / 〜じゃう accepted.
 - Bank v9: 115 new exercises, each read by Claude (31 ている, 25 なる / する, 30 passive, 29 てしまう).
 - `tests/test_rules.py`: three tests (6 sentences added), 25 tests in all.
+
+## 2026-12-29 — Two copies of the app, synced
+
+- Goal: the app on an old Linux PC (Grasse) as the main copy, the Montpellier Pi as a backup, each usable alone, both with the same progress.
+- `coach/sync.py`: `export(db, cursors)` sends what was added after the other side's last row ids (exercises, reviews, undone answers, manual schedule actions, exams, chat, rejected exercises; topic flags always), by batches of 400; `merge(db, snapshot)` adds it, matching exercises by their key (keyless exercises get `local:<hash>` from their content, the same on both sides). The schedule is never copied: for every exercise whose answers or actions changed it is replayed from all of them in time order (`replay`), so both sides end equal whatever the order of the syncs. Idempotent (the same snapshot twice changes nothing); undone answers travel as tombstones; « I already know this »: the most recent wins.
+- `store`: new tables `review_tombstones` and `schedule_actions` (filled by `undo_answer` and `review_action`), one `store.now()` clock.
+- Server: `POST /api/sync/export`, `POST /api/sync/import`, `POST /api/sync/now`, `GET /api/sync`; a thread syncs with `sync_peers` (settings) every `sync_minutes` (10). Progress tab: « Another copy of the app » card.
+- `deploy/install-linux.sh` (install-pi.sh kept as a shortcut) also installs the nightly `git pull` timer (4:30, restart only if something changed).
+- Tests: 7 sync tests on two temporary databases (answers on both sides → same schedule, undo, suspend, topic flag, rejected, batches, idempotence). End to end: two servers on two ports, answer + undo on each side, sync from either side, same reviews and schedule.
+- Docs: `docs/two-copies.md` (+ fr).

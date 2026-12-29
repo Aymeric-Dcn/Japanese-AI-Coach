@@ -65,10 +65,12 @@ From now on, **the Pi's copy is the one that counts**: practice on the Pi's addr
 ## 4. Start it as a service
 
 ```sh
-sh deploy/install-pi.sh
+sh deploy/install-linux.sh
 ```
 
-The app now starts with the Pi and restarts by itself if it stops. Useful commands:
+The app now starts with the Pi and restarts by itself if it stops. Every night at 4:30 it also fetches the new version
+from GitHub (`git pull`) and restarts only if something changed (`AUTO_UPDATE=0` before the command to do without).
+Useful commands:
 
 ```sh
 journalctl -u japanese-coach -f            # the log

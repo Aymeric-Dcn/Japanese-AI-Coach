@@ -71,6 +71,8 @@ To type Japanese: Windows Settings → Time & language → Language & region →
 
 **[On your phone, with a Raspberry Pi](docs/raspberry-pi.md)**: one progress for the phone and the PC, through Tailscale (optional).
 
+**[Two synced copies](docs/two-copies.md)** (a Linux PC and a Raspberry Pi, say): each works alone when the other is off, and they exchange answers, reviews and exercises every 10 minutes.
+
 ## Project layout
 
 ```
@@ -82,6 +84,7 @@ coach/                   the app's core
   curriculum.py          the program: 38 topics N5 → N4, progression rules, grammar notes
   review.py              quality control: revalidate, export, reject, import, approve
   bank_sync.py           shared bank: pull, contribute, import inbox, publish, send-texts
+  sync.py                sync between two copies of the app (answers, reviews, exercises)
   tutor.py, knowledge.py, llm.py   the chat tutor, its references, Ollama / cloud models
   lexicon.py, dictionary.py, words.py   word lists, word cards (Jisho + kanji), words of a sentence
   build_bank.py          Tatoeba → SudachiPy → data/bank.db
@@ -95,7 +98,7 @@ tests/                   python -m unittest discover tests (+ eval/: cases for e
 .github/workflows/       tests on every push; release: tag v* → .exe built on Windows → GitHub release
 docs/releases/           release notes, one file per version (title, English, French)
 resources/               kanji_info.json (KANJIDIC)
-deploy/                  Raspberry Pi service (install-pi.sh)
+deploy/                  Linux / Raspberry Pi service with nightly update (install-linux.sh)
 notes/log.md             test log: models, prompts, what went wrong and how it was fixed
 ```
 
