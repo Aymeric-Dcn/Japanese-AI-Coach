@@ -347,6 +347,16 @@
       </div>
     </div>
     <div class="card">
+      <h3 data-i18n="sync_card">Autre copie de l'app</h3>
+      <p class="muted small" data-i18n="sync_note">Si l'app tourne aussi ailleurs (un PC Linux, un Raspberry Pi…), mets son adresse ici : les deux copies s'échangent réponses, révisions et exercices toutes les 10 minutes, et chacune marche seule quand l'autre est éteinte.</p>
+      <div class="controls left">
+        <input id="sync-peers" type="text" spellcheck="false" autocomplete="off" placeholder="https://raspberrypi.tailnet.ts.net">
+        <button id="btn-sync-save" data-i18n="save">Enregistrer</button>
+        <button class="ghost" id="btn-sync-now" data-i18n="sync_now">Synchroniser maintenant</button>
+      </div>
+      <p class="small" id="sync-status"></p>
+    </div>
+    <div class="card">
       <h3 data-i18n="teacher_card">Le prof (modèle d'IA)</h3>
       <p class="muted small" data-i18n="teacher_note">Le modèle qui répond dans l'onglet Prof. En local (Ollama), rien ne sort de ton ordinateur. Avec Claude ou ChatGPT, tes messages sont envoyés à Anthropic ou à OpenAI, avec ta propre clé API (payante à l'usage, quelques centimes pour une conversation avec les petits modèles).</p>
       <div class="controls left teacher-settings">

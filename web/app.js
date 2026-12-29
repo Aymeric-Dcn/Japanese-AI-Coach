@@ -915,6 +915,7 @@ $("btn-drop-context").addEventListener("click", () => setChatContext(null));
 // ======================================================================
 
 async function loadProgress() {
+  loadSync();
   try {
     const s = await api("/api/stats");
     renderSummary(s);
@@ -1394,6 +1395,28 @@ $("btn-setup-go").addEventListener("click", async () => {
     loadStatus();
     loadUpdate();
   } catch (e) { toast(e.message); }
+});
+
+// ---------------- sync with another copy of the app (coach/sync.py) ----------------
+
+async function loadSync() {
+  try {
+    const [st, sy] = await Promise.all([api("/api/settings"), api("/api/sync")]);
+    if (document.activeElement !== $("sync-peers")) $("sync-peers").value = (st.sync_peers || []).join(", ");
+    const when = d => d.replace("T", " ").slice(0, 16);
+    const lines = sy.peers.map(p => p.last_error && (!p.last_ok || (p.last_try || "") > p.last_ok)
+      ? t("sync_error", {u: p.url, e: p.last_error.slice(0, 60)})
+      : p.last_ok ? t("sync_ok", {u: p.url, d: when(p.last_ok)}) : t("sync_never", {u: p.url}));
+    $("sync-status").textContent = sy.running ? t("sync_running") : (lines.join(" · ") || t("sync_none"));
+    if (sy.running) setTimeout(loadSync, 2000);
+  } catch (e) { /* optional */ }
+}
+$("btn-sync-save").addEventListener("click", async () => {
+  const peers = $("sync-peers").value.split(/[\s,]+/).map(u => u.trim().replace(/\/+$/, "")).filter(Boolean);
+  try { await api("/api/settings", {sync_peers: peers}); toast(t("saved")); loadSync(); } catch (e) { toast(e.message); }
+});
+$("btn-sync-now").addEventListener("click", async () => {
+  try { await api("/api/sync/now", {}); setTimeout(loadSync, 500); } catch (e) { toast(e.message); }
 });
 
 // ---------------- updates (updater.py) ----------------
