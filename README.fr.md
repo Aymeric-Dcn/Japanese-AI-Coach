@@ -91,6 +91,7 @@ coach/                   le cœur de l'app
   updater.py             mises à jour de l'app Windows depuis les releases GitHub
   exercises/             génération par règles : make_exercises.py, conjugate.py, clauses.py, patterns.py,
                          word_order.py, jlpt_questions.py, fill_reserve.py, sheet.py
+  pages.py               tes fiches de révision HTML (data/pages/), leur progression gardée sur le serveur
   anki/                  anki_sync.py, anki_db.py : ta collection Anki ; ankiweb.py : depuis AnkiWeb (serveur)
 tools/                   commandes lancées à la main : build_bank, anki_sync, jlpt_questions, jlpt_data,
                          build_exe, install_autostart, evaluate, compare_models, generate_sheet…

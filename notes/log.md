@@ -363,3 +363,12 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
 - Server: `GET /api/ankiweb`, `POST /api/ankiweb/login | sync | logout` (in a thread, then `anki_sync.sync`); the daily maintenance downloads before the Anki sync when connected. Progress tab: « AnkiWeb » card (sign in / sync now / sign out, or the pip line when the package is missing).
 - Tests: 4 with a stand-in `anki` package (key kept and not the password, full download the first time, changes only after, upload refused, sign out). Checked against the real package (26.11): AnkiWeb is out of reach from the build machine, so the error path only; the real sign-in is to try on the PC.
 - Docs: « Anki on a server » in `docs/two-copies.md` (+ fr).
+
+## 2026-12-29 — Your own revision sheets in the app
+
+- Goal: open the holiday plan (an HTML page made with Claude: 7 N4 grammar sheets, 3 fill-in-the-blanks each, Anki-style review) inside the app, with the same progress on the phone and the PC.
+- `coach/pages.py`: pages kept in `data/pages/<name>.html` (never published), name from the file name (`slug`), title from `<title>`; progress in `<name>.state.json` (written through a temporary file). Replacing a page keeps its progress; deleting it removes both.
+- Server: `GET /pages/<name>` (the page itself), `GET /api/pages`, `GET|POST /api/pages/<name>/state`, `POST /api/pages/add` (2 MB max, must look like HTML), `POST /api/pages/<name>/delete`.
+- Progress tab: « My sheets » card (open, delete, add a .html file).
+- A page saves with `fetch("/api/pages/" + name + "/state")`, its name taken from `location.pathname`; the holiday plan was adapted this way (the progress was in the artifact's database before), with a « ← Japanese Coach » link back and a fresh fetch when the page comes back to the front.
+- Tests: 4 (`tests/test_pages.py`). In a browser: tick, then a fresh browser on the same server shows the tick.
