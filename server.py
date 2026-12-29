@@ -16,6 +16,7 @@ API (JSON):
     GET  /api/topics                   programme topics with their state (passed / current / locked)
     POST /api/topic_known              {title, known} « Je maîtrise déjà »
     POST /api/fill  |  GET /api/fill   top up the reserve in the background / follow its progress
+    POST /api/sync/export | import      another copy of the app (coach/sync.py); POST /api/sync/now, GET /api/sync
     POST /api/complete                 words / readings / translations sent by bank_sync.py send-texts
     GET  /api/word?w=食べる             word card: Jisho (cached) + kanji + your deck
     GET|POST /api/settings             automatic Anki sync / reserve filling at startup
@@ -137,6 +138,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(bank_status())
             if url.path == "/api/update":
                 return self.send_json(update_status())
+            if url.path == "/api/sync":
+                from coach import sync
+                return self.send_json({"peers": sync.status(load_settings().get("sync_peers") or []),
+                                       "running": SYNC["running"]})
             db = store.connect(DB_PATH)
             try:
                 if url.path == "/api/session":
@@ -186,6 +191,19 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlparse(self.path)
         try:
             data = self.read_json()
+            if url.path in ("/api/sync/export", "/api/sync/import"):   # another copy of the app (coach/sync.py)
+                from coach import sync
+                db = store.connect(DB_PATH)
+                try:
+                    if url.path.endswith("export"):
+                        snap, cursors, more = sync.export(db, data.get("cursors") or {})
+                        return self.send_json({"snapshot": snap, "cursors": cursors, "more": more})
+                    return self.send_json({"counts": sync.merge(db, data.get("snapshot") or {})})
+                finally:
+                    db.close()
+            if url.path == "/api/sync/now":
+                threading.Thread(target=sync_peers, daemon=True).start()
+                return self.send_json({"ok": True})
             if url.path == "/api/complete":   # texts computed on another computer (bank_sync.py send-texts)
                 from coach import bank_sync
                 db = store.connect(DB_PATH)
@@ -330,7 +348,8 @@ SETTINGS_PATH = Path("data") / "settings.json"
 DEFAULT_SETTINGS = {"auto_sync": True, "auto_fill": True, "fill_target": 15, "jlpt_level": "N4", "jlpt_auto_fill": True,
                     "language": "fr", "bank_auto_sync": True, "bank_url": "", "bank_token": "",
                     "bank_contribute": "", "contributor": "", "setup_done": None, "local_model": None,
-                    "chat_model": "", "api_keys": {}, "updates": "notify", "ollama_url": ""}
+                    "chat_model": "", "api_keys": {}, "updates": "notify", "ollama_url": "",
+                    "sync_peers": [], "sync_minutes": 10}
 LANGUAGES = ("fr", "en")
 
 
@@ -634,6 +653,33 @@ def start_maintenance() -> dict:
     return run_job(tr("Maintenance au démarrage", "Startup maintenance"), work)
 
 
+SYNC = {"running": False}
+
+
+def sync_peers() -> None:
+    """Exchange answers and exercises with the other copies of the app (settings « sync_peers »)."""
+    from coach import sync
+    if SYNC["running"]:
+        return
+    SYNC["running"] = True
+    try:
+        for url in load_settings().get("sync_peers") or []:
+            try:
+                sync.sync_with(DB_PATH, url)
+            except Exception as e:   # the other copy is off or unreachable: try again next time
+                sync.note_error(url, f"{type(e).__name__}: {e}")
+    finally:
+        SYNC["running"] = False
+
+
+def sync_loop() -> None:
+    time.sleep(20)
+    while True:
+        if load_settings().get("sync_peers"):
+            sync_peers()
+        time.sleep(max(1, int(load_settings().get("sync_minutes") or 10)) * 60)
+
+
 def daily_maintenance() -> None:
     """For an app that stays on (a Raspberry Pi…): the startup maintenance again every day, so new
     exercises of the shared bank arrive without a restart."""
@@ -888,6 +934,7 @@ def main() -> None:
     if not args.no_maintenance:
         threading.Thread(target=daily_maintenance, daemon=True).start()
     watch_reviews()
+    threading.Thread(target=sync_loop, daemon=True).start()
     if PACKAGED or os.environ.get("JAPANESE_COACH_UPDATE_URL"):   # the source version is updated with git pull
         updater.start(update_mode(), PACKAGED)
     try:
