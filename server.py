@@ -16,6 +16,8 @@ API (JSON):
     GET  /api/topics                   programme topics with their state (passed / current / locked)
     POST /api/topic_known              {title, known} « Je maîtrise déjà »
     POST /api/fill  |  GET /api/fill   top up the reserve in the background / follow its progress
+    GET /pages/<name>, GET /api/pages, GET|POST /api/pages/<name>/state, POST /api/pages/add | <name>/delete
+                                                                   your own revision sheets (data/pages/)
     GET /api/ankiweb, POST /api/ankiweb/login | sync | logout   your Anki collection from AnkiWeb (a server)
     POST /api/sync/export | import      another copy of the app (coach/sync.py); POST /api/sync/now, GET /api/sync
     POST /api/complete                 words / readings / translations sent by bank_sync.py send-texts
@@ -32,6 +34,7 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import sys
 import threading
 import time
@@ -126,6 +129,25 @@ class Handler(BaseHTTPRequestHandler):
                 if "/" in name or name.startswith("."):
                     return self.send_json({"error": "not found"}, 404)
                 return self.send_file(WEB_DIR / name)
+            if url.path.startswith("/pages/"):   # your own revision sheets (coach/pages.py)
+                from coach import pages
+                name = url.path[len("/pages/"):]
+                if not pages.valid(name) or not pages.path_of(name).is_file():
+                    return self.send_json({"error": "not found"}, 404)
+                body = pages.path_of(name).read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return self.wfile.write(body)
+            if url.path == "/api/pages":
+                from coach import pages
+                return self.send_json({"pages": pages.list_pages()})
+            m = re.fullmatch(r"/api/pages/([a-z0-9-]+)/state", url.path)
+            if m:
+                from coach import pages
+                return self.send_json({"state": pages.load_state(m.group(1)) if pages.valid(m.group(1)) else None})
             if url.path == "/api/status":
                 return self.send_json(status())
             if url.path == "/api/word":   # the word card (click on a word of a sentence)
@@ -207,6 +229,26 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"counts": sync.merge(db, data.get("snapshot") or {})})
                 finally:
                     db.close()
+            if url.path.startswith("/api/pages/"):   # your own revision sheets (coach/pages.py)
+                from coach import pages
+                if url.path == "/api/pages/add":
+                    try:
+                        return self.send_json(pages.add(data.get("filename", ""), data.get("html", "")))
+                    except ValueError as e:
+                        return self.send_json({"error": str(e)}, 400)
+                m = re.fullmatch(r"/api/pages/([a-z0-9-]+)/(state|delete)", url.path)
+                if not m or not pages.valid(m.group(1)):
+                    return self.send_json({"error": "not found"}, 404)
+                if m.group(2) == "delete":
+                    pages.delete(m.group(1))
+                    return self.send_json({"ok": True})
+                try:
+                    pages.save_state(m.group(1), data.get("state"))
+                except FileNotFoundError:
+                    return self.send_json({"error": "not found"}, 404)
+                except ValueError as e:
+                    return self.send_json({"error": str(e)}, 400)
+                return self.send_json({"ok": True})
             if url.path in ("/api/ankiweb/login", "/api/ankiweb/sync"):   # a server without Anki: AnkiWeb
                 from coach.anki import ankiweb
                 if not ankiweb.available():
