@@ -346,6 +346,20 @@
         <button class="ghost" id="btn-setup-again" data-i18n="setup_again">Relancer l'assistant d'accueil</button>
       </div>
     </div>
+    <div class="card" id="ankiweb-card">
+      <h3>AnkiWeb</h3>
+      <p class="muted small" data-i18n="ankiweb_note">Pour un serveur sans Anki (PC Linux, Raspberry Pi 5) : l'app télécharge ta collection depuis AnkiWeb une fois par jour et en tire tes mots connus. Elle ne modifie jamais tes cartes. Ton mot de passe sert une seule fois à obtenir une clé de synchro ; il n'est pas gardé.</p>
+      <div class="controls left" id="ankiweb-login">
+        <input id="ankiweb-user" type="email" autocomplete="username" data-i18n-placeholder="ankiweb_user" placeholder="E-mail AnkiWeb">
+        <input id="ankiweb-pass" type="password" autocomplete="current-password" data-i18n-placeholder="ankiweb_pass" placeholder="Mot de passe">
+        <button id="btn-ankiweb-login" data-i18n="ankiweb_login">Se connecter</button>
+      </div>
+      <div class="controls left" id="ankiweb-connected" hidden>
+        <button id="btn-ankiweb-sync" data-i18n="ankiweb_sync">Synchroniser maintenant</button>
+        <button class="ghost" id="btn-ankiweb-logout" data-i18n="ankiweb_logout">Se déconnecter</button>
+      </div>
+      <p class="small" id="ankiweb-status"></p>
+    </div>
     <div class="card">
       <h3 data-i18n="sync_card">Autre copie de l'app</h3>
       <p class="muted small" data-i18n="sync_note">Si l'app tourne aussi ailleurs (un PC Linux, un Raspberry Pi…), mets son adresse ici : les deux copies s'échangent réponses, révisions et exercices toutes les 10 minutes, et chacune marche seule quand l'autre est éteinte.</p>

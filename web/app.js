@@ -916,6 +916,7 @@ $("btn-drop-context").addEventListener("click", () => setChatContext(null));
 
 async function loadProgress() {
   loadSync();
+  loadAnkiWeb();
   try {
     const s = await api("/api/stats");
     renderSummary(s);
@@ -1395,6 +1396,40 @@ $("btn-setup-go").addEventListener("click", async () => {
     loadStatus();
     loadUpdate();
   } catch (e) { toast(e.message); }
+});
+
+// ---------------- AnkiWeb, for a server without Anki (coach/anki/ankiweb.py) ----------------
+
+async function loadAnkiWeb() {
+  try {
+    const a = await api("/api/ankiweb");
+    $("ankiweb-login").hidden = !a.available || a.connected;
+    $("ankiweb-connected").hidden = !a.connected;
+    const when = d => d.replace("T", " ").slice(0, 16);
+    const last = (a.job || []).slice(-1)[0] || "";
+    $("ankiweb-status").textContent = !a.available ? t("ankiweb_missing")
+      : a.running ? t("ankiweb_running")
+      : last.startsWith("!") ? t("ankiweb_error", {e: last.slice(2)})
+      : !a.connected ? (a.last_error ? t("ankiweb_error", {e: a.last_error}) : "")
+      : a.last_error ? t("ankiweb_error", {e: a.last_error})
+      : a.last_sync ? t("ankiweb_ok", {u: a.username, d: when(a.last_sync)}) : t("ankiweb_never", {u: a.username});
+    if (a.running) setTimeout(loadAnkiWeb, 2000);
+  } catch (e) { /* optional */ }
+}
+$("btn-ankiweb-login").addEventListener("click", async () => {
+  const username = $("ankiweb-user").value.trim(), password = $("ankiweb-pass").value;
+  if (!username || !password) return;
+  try {
+    await api("/api/ankiweb/login", {username, password});
+    $("ankiweb-pass").value = "";
+    setTimeout(loadAnkiWeb, 500);
+  } catch (e) { toast(e.message); }
+});
+$("btn-ankiweb-sync").addEventListener("click", async () => {
+  try { await api("/api/ankiweb/sync", {}); setTimeout(loadAnkiWeb, 500); } catch (e) { toast(e.message); }
+});
+$("btn-ankiweb-logout").addEventListener("click", async () => {
+  try { await api("/api/ankiweb/logout", {}); loadAnkiWeb(); } catch (e) { toast(e.message); }
 });
 
 // ---------------- sync with another copy of the app (coach/sync.py) ----------------

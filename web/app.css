@@ -195,7 +195,7 @@ table.topics button { font-size: .78rem; padding: 3px 8px; }
 .undo-line { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border-top: 1px dashed var(--border); padding-top: 6px; }
 .more { display: inline-flex; gap: 2px; }
 button.small { font-size: .8rem; padding: 4px 8px; }
-input[type=search], #sync-peers { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+input[type=search], #sync-peers, #ankiweb-card input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
 .table-wrap { overflow-x: auto; margin-top: 10px; }
 .reviews td { font-size: .88rem; vertical-align: top; }
 .reviews td.jp { font-size: 1rem; }
