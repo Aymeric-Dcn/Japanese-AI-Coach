@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coach import pages  # noqa: E402
 
-PAGE = "<!DOCTYPE html><html><head><title>Planning  des fêtes</title></head><body>hi</body></html>"
+PAGE = ('<!DOCTYPE html><html><head><title>Planning  des fêtes</title>'
+        '<meta name="coach:topics" content="made-madeni, give-receive|bad/id"></head><body>hi</body></html>')
 
 
 class Pages(unittest.TestCase):
@@ -38,7 +39,8 @@ class Pages(unittest.TestCase):
         pages.save_state("planning-noel", {"done": {"a": True}})
         pages.add("planning-noel.html", PAGE.replace("hi", "v2"))
         self.assertEqual(pages.load_state("planning-noel"), {"done": {"a": True}})
-        self.assertEqual([p["name"] for p in pages.list_pages()], ["planning-noel"])
+        self.assertEqual(pages.list_pages(), [{"name": "planning-noel", "title": "Planning des fêtes",
+                                                "topics": ["made-madeni", "give-receive"]}])
 
     def test_refuses_what_is_not_a_page(self):
         with self.assertRaises(ValueError):

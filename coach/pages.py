@@ -8,6 +8,10 @@ A page keeps its progress (ticks, answers, reviews…) on the server, so it is t
     POST /api/pages/<name>/state  {state}   → saves it (data/pages/<name>.state.json)
 
 A page reads its name from its own address (location.pathname). Standard library only.
+
+Training on the page's topics: <meta name="coach:topics" content="made-madeni,give-receive"> (topic ids from
+coach/curriculum.py) adds a « Practise » button to the page in the Progress tab; a link to /?practice=<ids> from
+inside the page starts a free practice on those topics.
 """
 
 import json
@@ -38,13 +42,18 @@ def title_of(html: str, default: str) -> str:
     return re.sub(r"\s+", " ", m.group(1)).strip() if m and m.group(1).strip() else default
 
 
+def topics_of(html: str) -> list:
+    m = re.search(r'<meta\s+name=["\']coach:topics["\']\s+content=["\']([^"\']*)["\']', html, flags=re.I)
+    return [t for t in re.split(r"[,|\s]+", m.group(1)) if re.fullmatch(r"[a-z0-9-]+", t)] if m else []
+
+
 def list_pages() -> list:
     if not DIR.exists():
         return []
     pages = []
     for p in sorted(DIR.glob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True):
         head = p.read_text(encoding="utf-8", errors="replace")[:4000]
-        pages.append({"name": p.stem, "title": title_of(head, p.stem)})
+        pages.append({"name": p.stem, "title": title_of(head, p.stem), "topics": topics_of(head)})
     return pages
 
 
