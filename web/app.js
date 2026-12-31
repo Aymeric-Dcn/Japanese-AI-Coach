@@ -157,6 +157,26 @@ async function loadHome() {
   } catch (e) { toast(t("stats_error", {e: e.message})); }
 }
 
+// /?practice=made-madeni,give-receive (a link from one of your sheets): straight into a free practice on these topics
+function practiceFromLink() {
+  const ids = (new URLSearchParams(location.search).get("practice") || "").split(/[,|]/).filter(Boolean);
+  if (!ids.length) return;
+  history.replaceState(null, "", "/");
+  const topics = P.topics.filter(x => ids.includes(x.id));
+  const ready = topics.filter(x => x.total);
+  if (!ready.length) {
+    toast(topics.length ? t("practice_link_empty", {topics: topics.map(x => x.label || x.title).join(", ")})
+                        : t("practice_link_unknown"));
+    return;
+  }
+  P.picked = new Set(ready.map(x => x.title));
+  store("picked", JSON.stringify([...P.picked]));
+  renderPicker();
+  setMode("practice");
+  showTab("session");
+  startSession();
+}
+
 async function startSession(newCount) {
   const n = newCount ?? $("new-select").value;
   const url = P.mode === "practice"
@@ -1422,7 +1442,13 @@ async function loadPages() {
         if (!confirm(t("pages_confirm", {t: p.title}))) return;
         try { await api(`/api/pages/${p.name}/delete`, {}); loadPages(); } catch (e) { toast(e.message); }
       });
-      li.append(a, del);
+      if (p.topics.length) {
+        const go = document.createElement("a");
+        go.className = "button-like small";
+        go.href = `/?practice=${p.topics.join(",")}`;
+        go.textContent = t("pages_practice");
+        li.append(a, go, del);
+      } else li.append(a, del);
       list.append(li);
     }
   } catch (e) { /* optional */ }
@@ -1573,6 +1599,6 @@ window.addEventListener("pagehide", () => navigator.sendBeacon("/api/closing"));
 window.JapaneseCoach = {session: S, chat: C, exam: E};  // handy in the browser console, and for tests
 loadStatus().then(s => { if (s && s.setup) showSetup(s); });
 setTimeout(loadUpdate, 2500);   // the check runs in the background at startup
-loadHome();
+loadHome().then(practiceFromLink);
 loadSettings();
 api("/api/fill").then(f => { if (f.running) { pollFill.was = true; pollFill(); } else renderFill(f); }).catch(() => {});
