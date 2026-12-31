@@ -372,3 +372,9 @@ Fixes, then generate → review → fix loops on the real bank (N5, N4, N3) unti
 - Progress tab: « My sheets » card (open, delete, add a .html file).
 - A page saves with `fetch("/api/pages/" + name + "/state")`, its name taken from `location.pathname`; the holiday plan was adapted this way (the progress was in the artifact's database before), with a « ← Japanese Coach » link back and a fresh fetch when the page comes back to the front.
 - Tests: 4 (`tests/test_pages.py`). In a browser: tick, then a fresh browser on the same server shows the tick.
+
+## 2026-12-31 — From a sheet straight to a free practice
+
+- `/?practice=<topic ids>` (ids from `coach/curriculum.py`, e.g. `te-iru,shimau`): the app picks those topics (the ones with exercises), switches to free practice and starts the session. Unknown topics or an empty reserve: a message instead.
+- A sheet declares its topics with `<meta name="coach:topics" content="…">` (`pages.topics_of`): « Practise » button next to it in « My sheets ». Inside a sheet, a plain link to `/?practice=…` does the same for one lesson (the holiday plan has one per grammar sheet, except the particles one, with no matching topic).
+- Checked in a browser: sheet → « Practise on this point » → session on 〜ている / 〜てしまう.
